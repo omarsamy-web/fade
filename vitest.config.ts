@@ -3,5 +3,10 @@ import path from "node:path";
 
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
-  test: { include: ["tests/unit/**/*.test.ts"] },
+  test: {
+    env: { NODE_ENV: "test" },
+    include: ["tests/**/*.test.ts"],
+    setupFiles: ["tests/setup.ts"],
+    fileParallelism: false,
+  },
 });
