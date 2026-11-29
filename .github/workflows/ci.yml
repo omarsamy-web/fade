@@ -27,3 +27,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: End-to-end tests
+        run: |
+          SEED_DEMO=1 npx tsx prisma/seed.ts
+          npx playwright install --with-deps chromium
+          npm run e2e
