@@ -1,0 +1,43 @@
+# Production-style stack on one host: PostgreSQL + one-off migration + app.
+# Usage: cp .env.example .env (set AUTH_SECRET, POSTGRES_PASSWORD, APP_URL), then `docker compose up -d --build`.
+# Put a TLS-terminating reverse proxy (Caddy/nginx/Traefik) in front of port 3000; see docs/DEPLOYMENT.md.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: fade
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fade -d fade"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: { context: ., target: builder }
+    command: sh -c "npx prisma migrate deploy && SEED_DEMO=0 npx tsx prisma/seed.ts"
+    environment:
+      DATABASE_URL: postgresql://fade:${POSTGRES_PASSWORD}@db:5432/fade
+      NODE_ENV: production
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://fade:${POSTGRES_PASSWORD}@db:5432/fade
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  dbdata:
+  uploads:

@@ -56,4 +56,7 @@ Limits: verification has no document upload yet (status and notes only); coupons
 
 **Honest status of integrations**: the provider ports, the mock provider and the whole booking/payment workflow are tested against a real database. The WhatsApp Cloud, HTTP SMS, Paymob and Fawry adapters are written from the providers' public documentation and tested with mocked HTTP and self-generated signatures only. None has been run against a live or sandbox account, so verify them with real credentials before launch (field names and signature field order in particular).
 
+## Testing, security and deployment (phases 9–10)
+`npm test` (unit + integration against PostgreSQL, 102 tests), `npm run e2e` (Playwright against a production build and a seeded database). See `docs/SECURITY.md`, `docs/DEPLOYMENT.md` (Docker Compose, proxy, backups, runbook) and `docs/ENVIRONMENT.md`.
+
 Not yet implemented: Google login, email delivery.

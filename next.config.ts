@@ -26,6 +26,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone", // minimal self-contained server for the Docker image
   async headers() {
     return [
       {
