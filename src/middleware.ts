@@ -13,7 +13,7 @@ function withSecurityHeaders(res: NextResponse) {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith("/api") || PUBLIC_FILE.test(pathname)) return NextResponse.next();
+  if (pathname.startsWith("/api") || pathname.startsWith("/uploads/") || PUBLIC_FILE.test(pathname)) return NextResponse.next();
   const first = pathname.split("/")[1] ?? "";
   if (isLocale(first)) return withSecurityHeaders(NextResponse.next());
   const url = req.nextUrl.clone();

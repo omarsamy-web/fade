@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { normalizeEgyptPhone } from "@/lib/phone";
-import { utcToCairoDate } from "@/lib/time";
+import { cairoToUtcMs, utcToCairoDate } from "@/lib/time";
 import { db } from "../db";
 import { AppError } from "../errors";
 import type { SessionUser } from "../auth/session";
@@ -48,12 +48,15 @@ async function applyCoupon(tx: Prisma.TransactionClient, code: string | undefine
 export async function createBooking(input: CreateBookingInput) {
   const phone = normalizeEgyptPhone(input.customerPhone);
   if (!phone) throw new AppError("VALIDATION", "Invalid Egyptian phone number");
-  const nowMs = input.nowMs ?? Date.now();
   const date = utcToCairoDate(input.startAt.getTime());
+  const walkIn = input.source === "WALK_IN";
+  // walk-ins are recorded by staff for a customer who is present: no minimum notice, and today's earlier slots are allowed
+  const nowMs = walkIn ? cairoToUtcMs(date, 0) : (input.nowMs ?? Date.now());
   try {
     return await db.$transaction(async (tx) => {
       const ctx = await loadBookingContext(tx, input.businessId, input.serviceIds);
       if (!ctx) throw new AppError("NOT_FOUND", "Business or service unavailable");
+      if (walkIn) ctx.business.minNoticeMinutes = 0;
       const candidates = input.barberId === "any" ? ctx.barbers.map((b) => b.id) : ctx.barbers.filter((b) => b.id === input.barberId).map((b) => b.id);
       if (!candidates.length) throw new AppError("VALIDATION", "BARBER_UNAVAILABLE");
       await lockBarbers(tx, candidates);
@@ -66,7 +69,6 @@ export async function createBooking(input: CreateBookingInput) {
       const durationMin = lines.reduce((s, l) => s + l.durationMin, 0);
       const { couponId, discount } = await applyCoupon(tx, input.couponCode, subtotal, new Date(nowMs));
       const biz = await tx.business.findUniqueOrThrow({ where: { id: ctx.business.id }, select: { autoConfirm: true } });
-      const walkIn = input.source === "WALK_IN";
       const appt = await tx.appointment.create({
         data: {
           businessId: ctx.business.id, barberId: chosen, customerId: input.customerId ?? null,

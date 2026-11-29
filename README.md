@@ -40,4 +40,9 @@ Search: `GET /{locale}/explore?q=&city=&area=&category=&minPrice=&maxPrice=&minR
 
 Double-booking protection: barber rows are locked (`SELECT … FOR UPDATE`) inside a transaction, availability is re-checked there, and a PostgreSQL exclusion constraint rejects overlapping active appointments as a last resort. Payment at this stage is cash at the shop only; online payment providers arrive in phase 8.
 
+## Business dashboard (phase 6)
+Pages under `/{locale}/dashboard` (OWNER or ADMIN): overview, appointments (day/week/month, filters, confirm/reject/cancel/complete/no-show, walk-ins), services, team (services per barber, weekly hours + one break per weekday in the UI, days off), settings (info, policies, weekly hours, holidays, logo/cover/gallery uploads), analytics.
+API under `/api/dashboard/*` (all scoped to the caller's own business; admins pass `?businessId=`). Completing an appointment settles the cash payment and records platform commission (`commission_percent` setting).
+Limits: the weekly-hours UI edits one range per weekday (the API accepts several). Notification channel settings arrive in phase 8.
+
 Not yet implemented: Google login, real SMS/email delivery (dev adapters log to the server console).
