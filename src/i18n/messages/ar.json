@@ -121,5 +121,30 @@
     "noHistory": "لا يوجد سجل بعد",
     "noFavorites": "لم تضف أي صالون للمفضلة",
     "noNotifications": "لا توجد إشعارات"
+  },
+  "explore": {
+    "title": "استكشف الصالونات",
+    "results": "نتيجة",
+    "filters": "تصفية",
+    "apply": "تطبيق",
+    "reset": "مسح",
+    "allCities": "كل المدن",
+    "allServices": "كل الخدمات",
+    "minPrice": "أقل سعر",
+    "maxPrice": "أعلى سعر",
+    "anyRating": "أي تقييم",
+    "ratingUp": "فأكثر",
+    "sort": "الترتيب",
+    "popularity": "الأكثر شعبية",
+    "rating": "الأعلى تقييماً",
+    "priceAsc": "السعر: الأقل",
+    "priceDesc": "السعر: الأعلى",
+    "distance": "الأقرب",
+    "useLocation": "استخدم موقعي",
+    "locationDenied": "تعذر تحديد موقعك",
+    "prev": "السابق",
+    "next": "التالي",
+    "page": "صفحة",
+    "empty": "لا توجد صالونات مطابقة. جرّب تغيير الفلاتر."
   }
 }

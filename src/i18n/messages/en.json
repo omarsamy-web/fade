@@ -121,5 +121,30 @@
     "noHistory": "No history yet",
     "noFavorites": "No favorite shops yet",
     "noNotifications": "No notifications"
+  },
+  "explore": {
+    "title": "Explore barbershops",
+    "results": "results",
+    "filters": "Filters",
+    "apply": "Apply",
+    "reset": "Reset",
+    "allCities": "All cities",
+    "allServices": "All services",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "anyRating": "Any rating",
+    "ratingUp": "& up",
+    "sort": "Sort by",
+    "popularity": "Most popular",
+    "rating": "Top rated",
+    "priceAsc": "Price: low to high",
+    "priceDesc": "Price: high to low",
+    "distance": "Nearest",
+    "useLocation": "Use my location",
+    "locationDenied": "Could not get your location",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "empty": "No matching barbershops. Try changing the filters."
   }
 }

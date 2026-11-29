@@ -6,6 +6,8 @@ import { formatEGP } from "@/lib/format";
 import { Card } from "./ui/card";
 
 type B = {
+  services?: { id: string; nameAr: string; nameEn: string }[];
+  distanceKm?: number | null;
   slug: string; nameAr: string; nameEn: string; coverUrl: string | null; minPrice: unknown; ratingAvg: unknown; ratingCount: number;
   location: { area: { nameAr: string; nameEn: string; city: { nameAr: string; nameEn: string } } } | null;
 };
@@ -36,8 +38,9 @@ export function BusinessCard({ b, locale, t }: { b: B; locale: Locale; t: Dictio
         <div className="space-y-1 p-4">
           <h3 className="font-bold">{loc(b, "name", locale)}</h3>
           {b.location && <p className="text-sm text-muted">{loc(b.location.area, "name", locale)}، {loc(b.location.area.city, "name", locale)}</p>}
+          {b.services && b.services.length > 0 && <p className="line-clamp-1 text-xs text-muted">{b.services.map((s) => loc(s, "name", locale)).join(" · ")}</p>}
           <div className="flex items-center justify-between text-sm">
-            <span>{b.ratingCount > 0 ? `★ ${rating.toFixed(1)} (${b.ratingCount})` : "—"}</span>
+            <span>{b.ratingCount > 0 ? `★ ${rating.toFixed(1)} (${b.ratingCount})` : "—"}{b.distanceKm != null && ` · ${b.distanceKm < 10 ? b.distanceKm.toFixed(1) : Math.round(b.distanceKm)} km`}</span>
             {price !== null && <span className="font-semibold text-accent">{t.home.from} {formatEGP(price, locale)}</span>}
           </div>
         </div>

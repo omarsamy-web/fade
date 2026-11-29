@@ -28,4 +28,6 @@ Demo logins (dev seed only, password `Password123!`): `admin@fade.test`, `custom
 | POST | /api/auth/logout | — |
 | GET | /api/auth/me | — |
 
+Search: `GET /{locale}/explore?q=&city=&area=&category=&minPrice=&maxPrice=&minRating=&sort=popularity|rating|price_asc|price_desc|distance&lat=&lng=&page=`. Filtering by "has available appointments" and showing the next available slot arrive with the availability engine (phase 5).
+
 Not yet implemented: Google login, real SMS/email delivery (dev adapters log to the server console).
