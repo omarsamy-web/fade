@@ -67,3 +67,26 @@ export const walkInSchema = z.object({
   serviceIds: z.array(z.string().max(40)).min(1).max(5), barberId: z.string().max(40), startAt: z.string().datetime(),
   customerName: z.string().trim().min(2).max(80), customerPhone: z.string().min(8).max(20),
 });
+
+/* ---- admin & community ---- */
+const slug = z.string().trim().min(2).max(60);
+const bi = { nameAr: z.string().trim().min(1).max(80), nameEn: z.string().trim().min(1).max(80) };
+export const userStatusSchema = z.object({ status: z.enum(["ACTIVE", "SUSPENDED"]) });
+export const businessActionSchema = z.object({ action: z.enum(["approve", "reject", "suspend", "activate"]), note: z.string().trim().max(500).optional() });
+export const categorySchema = z.object({ slug, ...bi, sortOrder: z.number().int().min(0).max(1000).optional() });
+export const categoryPatchSchema = z.object({ ...bi, sortOrder: z.number().int().min(0).max(1000).optional() }).partial();
+export const locationSchema = z.object({ kind: z.enum(["governorate", "city", "area"]), slug, ...bi, parentId: z.string().max(40).optional() });
+export const reviewHideSchema = z.object({ isHidden: z.boolean() });
+export const complaintStatusSchema = z.object({ status: z.enum(["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"]) });
+export const couponSchema = z.object({
+  code: z.string().trim().min(3).max(30), kind: z.enum(["PERCENT", "FIXED"]), value: z.number().positive().max(100000),
+  maxUses: z.number().int().positive().nullable().optional(), startsAt: z.string().datetime().nullable().optional(), endsAt: z.string().datetime().nullable().optional(), isActive: z.boolean().optional(),
+});
+export const couponPatchSchema = couponSchema.omit({ code: true }).partial();
+export const commissionSchema = z.object({ commissionPercent: z.number().min(0).max(100) });
+export const registerBusinessSchema = z.object({
+  type: z.enum(["SHOP", "INDEPENDENT"]), ...bi, phone: z.string().max(20), areaId: z.string().max(40), address: z.string().trim().min(3).max(300),
+});
+export const reviewSchema = z.object({ appointmentId: z.string().max(40), rating: z.number().int().min(1).max(5), comment: z.string().trim().max(1000).optional() });
+export const reportSchema = z.object({ reason: z.string().trim().min(3).max(500) });
+export const complaintSchema = z.object({ businessId: z.string().max(40).optional(), subject: z.string().trim().min(3).max(120), body: z.string().trim().min(5).max(2000) });

@@ -16,6 +16,8 @@ export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Local
           <Link href={`/${other}${switchPath}`} hrefLang={other}>{t.nav.language}</Link>
           {user ? (
             <>
+              {(user.role === "OWNER" || user.role === "ADMIN") && <Link href={`/${locale}/dashboard`}>{t.dash.title}</Link>}
+              {user.role === "ADMIN" && <Link href={`/${locale}/admin`}>{t.admin.title}</Link>}
               <Link href={`/${locale}/account`} className="font-semibold text-accent">{t.nav.account}</Link>
               <LogoutButton label={t.nav.logout} locale={locale} />
             </>

@@ -45,4 +45,9 @@ Pages under `/{locale}/dashboard` (OWNER or ADMIN): overview, appointments (day/
 API under `/api/dashboard/*` (all scoped to the caller's own business; admins pass `?businessId=`). Completing an appointment settles the cash payment and records platform commission (`commission_percent` setting).
 Limits: the weekly-hours UI edits one range per weekday (the API accepts several). Notification channel settings arrive in phase 8.
 
+## Admin dashboard and community (phase 7)
+`/{locale}/admin` (ADMIN only; other roles are redirected, APIs return 403): platform stats, users (search, suspend/activate; suspending ends their sessions), business verification queue (approve/reject/suspend), categories and governorate/city/area management, review moderation and reported reviews, complaints, coupons, commission %, transaction monitoring, audit log. All admin actions are written to the audit log.
+Owners register a business at `/{locale}/dashboard` (`POST /api/businesses`); it stays hidden until an admin approves it. Customers can review completed bookings (`POST /api/reviews`) and file complaints (`POST /api/complaints`); a business owner can report a review (`POST /api/reviews/{id}/report`).
+Limits: verification has no document upload yet (status and notes only); coupons are entered by customers at booking but the booking UI shows no discount preview.
+
 Not yet implemented: Google login, real SMS/email delivery (dev adapters log to the server console).

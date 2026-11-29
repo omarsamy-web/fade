@@ -88,8 +88,8 @@ export function JsonForm({ fields, url, method = "POST", submitLabel, savedLabel
 }
 
 /** One-click API action (status changes, deletes). Optional confirmation prompt is inline, not a browser dialog. */
-export function ActionButton({ url, method = "POST", body, label, variant = "secondary", confirmLabel, errorLabel, doneLabel }: {
-  url: string; method?: "POST" | "DELETE"; body?: unknown; label: string; variant?: "primary" | "secondary" | "ghost" | "danger"; confirmLabel?: string; errorLabel: string; doneLabel?: string;
+export function ActionButton({ url, method = "POST", patch, body, label, variant = "secondary", confirmLabel, errorLabel, doneLabel }: {
+  url: string; method?: "POST" | "DELETE"; /** send as PATCH instead of POST */ patch?: boolean; body?: unknown; label: string; variant?: "primary" | "secondary" | "ghost" | "danger"; confirmLabel?: string; errorLabel: string; doneLabel?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -97,7 +97,7 @@ export function ActionButton({ url, method = "POST", body, label, variant = "sec
   const [msg, setMsg] = useState<string | null>(null);
   async function run() {
     setBusy(true); setMsg(null);
-    try { const r = await api<{ archived?: boolean }>(url, method, body); setAsking(false); if (doneLabel && r?.archived !== undefined) setMsg(doneLabel); router.refresh(); }
+    try { const r = await api<{ archived?: boolean }>(url, patch ? "PATCH" : method, body); setAsking(false); if (doneLabel && r?.archived !== undefined) setMsg(doneLabel); router.refresh(); }
     catch (e) { setMsg(describeError(e, errorLabel)); setAsking(false); } finally { setBusy(false); }
   }
   if (asking) return (
