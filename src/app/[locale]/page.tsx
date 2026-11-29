@@ -1,28 +1,121 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionary";
-import { Button } from "@/components/ui/button";
+import { loc } from "@/i18n/loc";
+import { formatEGP } from "@/lib/format";
+import { pageContext } from "@/server/page-helpers";
+import { getHomeData } from "@/server/services/catalog";
+import { BusinessCard } from "@/components/business-card";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { Card } from "@/components/ui/card";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
-  const t = getDictionary(locale);
-  const other = locale === "ar" ? "en" : "ar";
+  const { locale, t, user } = await pageContext(params);
+  const { featured, topRated, areas, categories, offers, reviews } = await getHomeData();
+  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <section className="mx-auto mt-14 max-w-6xl px-4">
+      <h2 className="mb-5 text-2xl font-extrabold">{title}</h2>
+      {children}
+    </section>
+  );
   return (
     <>
-      <header className="flex items-center justify-between bg-charcoal px-4 py-4 text-white md:px-10">
-        <span className="text-2xl font-extrabold tracking-tight text-accent">{t.brand}</span>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href={`/${locale}/design`}>{t.design.title}</Link>
-          <Link href={`/${other}`} hrefLang={other}>{t.nav.language}</Link>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-16 md:py-24">
-        <h1 className="text-4xl font-extrabold leading-tight md:text-6xl">{t.hero.title}</h1>
-        <p className="mt-4 max-w-xl text-lg text-muted">{t.hero.subtitle}</p>
-        <Button className="mt-8" size="lg">{t.hero.search}</Button>
+      <SiteHeader locale={locale} t={t} user={user} />
+      <main>
+        <section className="bg-charcoal px-4 pb-14 pt-12 text-white md:pb-20 md:pt-20">
+          <div className="mx-auto max-w-6xl">
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">{t.hero.title}</h1>
+            <p className="mt-4 max-w-xl text-lg text-white/70">{t.hero.subtitle}</p>
+            <form action={`/${locale}/explore`} className="mt-8 grid gap-3 rounded-2xl bg-surface p-3 text-foreground shadow-card md:grid-cols-[1fr_1fr_1fr_auto]">
+              <select name="area" aria-label={t.home.city} className="h-12 rounded-xl border border-border bg-surface px-3">
+                <option value="">{t.home.allAreas}</option>
+                {areas.map((a) => (
+                  <option key={a.id} value={a.slug}>{loc(a, "name", locale)} — {loc(a.city, "name", locale)}</option>
+                ))}
+              </select>
+              <input name="q" aria-label={t.home.searchPlaceholder} placeholder={t.home.searchPlaceholder} className="h-12 rounded-xl border border-border bg-surface px-3" />
+              <select name="category" aria-label={t.home.servicePlaceholder} className="h-12 rounded-xl border border-border bg-surface px-3">
+                <option value="">{t.home.servicePlaceholder}</option>
+                {categories.map((c) => (<option key={c.id} value={c.slug}>{loc(c, "name", locale)}</option>))}
+              </select>
+              <button className="h-12 rounded-xl bg-accent px-8 font-bold text-accent-foreground">{t.hero.search}</button>
+            </form>
+          </div>
+        </section>
+
+        <Section title={t.home.featured}>
+          {featured.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((b) => <BusinessCard key={b.id} b={b} locale={locale} t={t} />)}</div>
+          ) : <p className="text-muted">{t.common.empty}</p>}
+        </Section>
+
+        <Section title={t.home.topRated}>
+          {topRated.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{topRated.map((b) => <BusinessCard key={b.id} b={b} locale={locale} t={t} />)}</div>
+          ) : <p className="text-muted">{t.home.noReviews}</p>}
+        </Section>
+
+        <Section title={t.home.popularServices}>
+          <div className="flex flex-wrap gap-3">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/${locale}/explore?category=${c.slug}`} className="rounded-full border border-border bg-surface px-5 py-2 font-semibold shadow-card hover:border-accent">{loc(c, "name", locale)}</Link>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t.home.nearby}>
+          <p className="text-muted">
+            <Link href={`/${locale}/explore?near=1`} className="font-semibold text-accent underline">{t.home.viewAll}</Link>
+          </p>
+        </Section>
+
+        <Section title={t.home.offers}>
+          {offers.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {offers.map((s) => (
+                <Link key={s.id} href={`/${locale}/b/${s.business.slug}`}>
+                  <Card className="p-4 hover:border-accent">
+                    <p className="font-bold">{loc(s, "name", locale)}</p>
+                    <p className="text-sm text-muted">{loc(s.business, "name", locale)}</p>
+                    <p className="mt-2"><span className="text-muted line-through">{formatEGP(Number(s.price), locale)}</span> <span className="font-bold text-accent">{formatEGP(Number(s.discountPrice), locale)}</span></p>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          ) : <p className="text-muted">{t.home.noOffers}</p>}
+        </Section>
+
+        <Section title={t.home.how}>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {[[t.home.how1, t.home.how1d], [t.home.how2, t.home.how2d], [t.home.how3, t.home.how3d]].map(([h, d], i) => (
+              <li key={h}><Card className="p-5"><span className="text-3xl font-black text-accent">{i + 1}</span><h3 className="mt-2 font-bold">{h}</h3><p className="text-sm text-muted">{d}</p></Card></li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section title={t.home.reviews}>
+          {reviews.length ? (
+            <div className="grid gap-4 md:grid-cols-3">
+              {reviews.map((r) => (
+                <Card key={r.id} className="p-5">
+                  <p>{"★".repeat(r.rating)}</p>
+                  <p className="mt-2">{r.comment}</p>
+                  <p className="mt-3 text-sm text-muted">{r.user.name} · {loc(r.business, "name", locale)}</p>
+                </Card>
+              ))}
+            </div>
+          ) : <p className="text-muted">{t.home.noReviews}</p>}
+        </Section>
+
+        <section className="mx-auto mt-16 max-w-6xl px-4">
+          <div className="rounded-3xl bg-charcoal p-8 text-white md:p-12">
+            <h2 className="text-2xl font-extrabold md:text-3xl">{t.home.joinTitle}</h2>
+            <p className="mt-2 text-white/70">{t.home.joinBody}</p>
+            <Link href={`/${locale}/register?owner=1`} className="mt-6 inline-block rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground">{t.home.join}</Link>
+          </div>
+        </section>
       </main>
+      <SiteFooter t={t} />
     </>
   );
 }

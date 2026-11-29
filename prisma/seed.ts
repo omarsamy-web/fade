@@ -95,6 +95,12 @@ const demo = [
   { slug: "new-cairo-studio", ar: "ستوديو التجمع", en: "New Cairo Studio", area: "new-cairo", lat: 30.0074, lng: 31.4913, featured: false },
 ];
 
+const comments: [number, string][] = [
+  [5, "قصة ممتازة والتعامل راقي، هرجع تاني."],
+  [4, "Clean shop and a great fade. Slightly busy at peak time."],
+  [5, "أحسن حلاق جربته في المنطقة."],
+];
+
 async function demoData() {
   const pw = process.env.SEED_PASSWORD ?? "Password123!";
   await db.user.upsert({ where: { email: "admin@fade.test" }, update: {}, create: { email: "admin@fade.test", name: "Admin", role: "ADMIN", passwordHash: hash(pw) } });
@@ -103,6 +109,7 @@ async function demoData() {
     update: {},
     create: { email: "customer@fade.test", phone: "+201001234567", name: "Mona Customer", passwordHash: hash(pw), customerProfile: { create: {} } },
   });
+  const customer = await db.user.findUniqueOrThrow({ where: { email: "customer@fade.test" } });
   const cats = Object.fromEntries((await db.serviceCategory.findMany()).map((c) => [c.slug, c.id]));
   for (const [i, d] of demo.entries()) {
     if (await db.business.findUnique({ where: { slug: d.slug } })) continue;
@@ -146,6 +153,23 @@ async function demoData() {
       });
       await db.break.create({ data: { barberId: b.id, weekday: j, startMin: 840, endMin: 900 } });
     }
+    // two past completed appointments with reviews so ratings are derived from real rows
+    const barber = await db.barber.findFirstOrThrow({ where: { businessId: biz.id } });
+    let sum = 0;
+    for (const k of [0, 1]) {
+      const [rating, comment] = comments[(i + k) % comments.length];
+      const start = new Date(Date.UTC(2026, 10, 1 + k * 3 + i, 12));
+      const appt = await db.appointment.create({
+        data: {
+          businessId: biz.id, barberId: barber.id, customerId: customer.id, customerName: customer.name, customerPhone: "+201001234567",
+          startAt: start, endAt: new Date(start.getTime() + 30 * 60000), status: "COMPLETED", subtotal: services[0].price, total: services[0].price,
+          items: { create: { serviceId: services[0].id, nameSnapshot: services[0].nameEn, price: services[0].price, durationMin: 30 } },
+        },
+      });
+      await db.review.create({ data: { appointmentId: appt.id, businessId: biz.id, userId: customer.id, rating, comment } });
+      sum += rating;
+    }
+    await db.business.update({ where: { id: biz.id }, data: { ratingAvg: sum / 2, ratingCount: 2 } });
   }
 }
 

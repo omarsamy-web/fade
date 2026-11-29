@@ -14,3 +14,10 @@ export const otpRequestSchema = z.object({ phone });
 export const otpVerifySchema = z.object({ phone, code: z.string().regex(/^\d{6}$/), name: z.string().trim().min(2).max(80).optional() });
 export const forgotSchema = z.object({ email: z.string().email() });
 export const resetSchema = z.object({ token: z.string().min(20).max(100), password });
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  savedPhone: z.string().max(20).nullable().optional(),
+  locale: z.enum(["ar", "en"]).optional(),
+});
+export const favoriteSchema = z.object({ businessId: z.string().min(1).max(40) });
