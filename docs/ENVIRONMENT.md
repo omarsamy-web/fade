@@ -5,7 +5,14 @@
 | DATABASE_URL | yes | PostgreSQL URL. Needs the `btree_gist` extension (created by migrations; the DB role must be allowed to create it, or create it beforehand). |
 | AUTH_SECRET | prod: yes | ≥32 random chars; keys OTP hashing. Rotating it invalidates outstanding OTPs. |
 | APP_URL | recommended | Public origin; mutating API requests with a different `Origin` header are rejected. |
-| SMS_PROVIDER | no | `dev` (logs OTP to server console). No real SMS gateway is implemented yet. |
+| SMS_PROVIDER | no | `dev` (logs to server console; refused in production) or `http` (generic JSON gateway). |
+| SMS_API_URL, SMS_API_KEY, SMS_SENDER | with `http` | POSTs `{to,text,sender?}` with a bearer key. Egyptian gateways differ: adapt `HttpSmsProvider` to your gateway. Tested with mocked HTTP only. |
+| WHATSAPP_PROVIDER | no | `dev` (default outside production), `cloud` (Meta WhatsApp Business Cloud API) or `none`. Messages are template-based, so templates `booking_created`, `booking_pending`, `booking_confirmed`, `booking_cancelled`, `booking_rejected`, `booking_rescheduled`, `booking_completed`, `owner_created`, `owner_pending`, `owner_cancelled`, `owner_rescheduled` (body params: shop, time / customer, time) must be approved in your Meta account. Failures fall back to SMS. |
+| WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TOKEN | with `cloud` | Meta credentials. Unverified against a live account. |
+| PAYMENT_PROVIDER | no | `none` (default in production: cash only), `mock` (dev/test only, refused in production), `paymob`, `fawry`. |
+| PAYMOB_API_KEY, PAYMOB_INTEGRATION_ID, PAYMOB_IFRAME_ID, PAYMOB_HMAC_SECRET | with `paymob` | Card checkout. Set the Paymob transaction-processed callback to `{APP_URL}/api/payments/webhook/paymob`. Unverified against Paymob's sandbox. |
+| FAWRY_MERCHANT_CODE, FAWRY_SECURE_KEY, FAWRY_BASE_URL | with `fawry` | Pay-at-Fawry reference flow (default base is Fawry staging). Webhook URL: `{APP_URL}/api/payments/webhook/fawry`. Unverified against Fawry staging. |
+| CRON_SECRET | for expiry cron | `POST /api/payments/expire` with `Authorization: Bearer $CRON_SECRET` (run every minute) releases slots held by unpaid online bookings. Holds are also released opportunistically when someone books. |
 | SEED_DEMO / SEED_PASSWORD | no | Seed controls: `SEED_DEMO=1` forces demo data; `SEED_PASSWORD` sets demo password. Never seed demo data in production. |
 
 | STORAGE_PROVIDER | no | `local` (default, files under `UPLOAD_DIR`, served by `/uploads/*`; single server only) or `s3`. |

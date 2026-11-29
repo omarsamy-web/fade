@@ -4,7 +4,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   AUTH_SECRET: z.string().min(32),
   APP_URL: z.string().url().default("http://localhost:3000"),
-  SMS_PROVIDER: z.enum(["dev"]).default("dev"),
+  SMS_PROVIDER: z.enum(["dev", "http"]).default("dev"),
 });
 
 let cached: z.infer<typeof schema> | undefined;

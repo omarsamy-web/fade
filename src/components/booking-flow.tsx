@@ -13,10 +13,10 @@ import { Input } from "./ui/input";
 export interface FlowService { id: string; name: string; price: number; durationMin: number; discountPrice: number | null }
 export interface FlowBarber { id: string; name: string; serviceIds: string[] }
 
-export function BookingFlow({ business, services, barbers, user, locale, t, maxAdvanceDays, preselect }: {
+export function BookingFlow({ business, services, barbers, user, locale, t, maxAdvanceDays, preselect, onlinePayment = false }: {
   business: { id: string; slug: string; name: string };
   services: FlowService[]; barbers: FlowBarber[];
-  user: { name: string; phone: string } | null; locale: Locale; t: Dictionary; maxAdvanceDays: number; preselect?: string;
+  user: { name: string; phone: string } | null; locale: Locale; t: Dictionary; maxAdvanceDays: number; preselect?: string; onlinePayment?: boolean;
 }) {
   const b = t.book;
   const [step, setStep] = useState(1);
@@ -24,6 +24,7 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
   const [barberId, setBarberId] = useState("any");
   const [slot, setSlot] = useState<Slot | null>(null);
   const [details, setDetails] = useState({ name: user?.name ?? "", phone: user?.phone ?? "", notes: "", coupon: "" });
+  const [method, setMethod] = useState<"CASH" | "ONLINE">("CASH");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ status: string } | null>(null);
@@ -39,6 +40,7 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
     const x = e as ApiError;
     if (x.detail === "SLOT_UNAVAILABLE") return b.slotTaken;
     if (x.detail === "INVALID_COUPON") return b.invalidCoupon;
+    if (x.detail === "ONLINE_PAYMENT_UNAVAILABLE") return b.onlineUnavailable;
     if (x.message === "VALIDATION") return t.auth.invalidPhone;
     return t.common.error;
   };
@@ -47,10 +49,11 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
     if (!slot) return;
     setBusy(true); setErr(null);
     try {
-      const r = await api<{ status: string }>("/api/bookings", "POST", {
+      const r = await api<{ status: string; redirectUrl: string | null }>("/api/bookings", "POST", {
         businessId: business.id, serviceIds: picked, barberId, startAt: slot.startAt,
-        customerName: details.name, customerPhone: details.phone, notes: details.notes || undefined, couponCode: details.coupon || undefined,
+        customerName: details.name, customerPhone: details.phone, notes: details.notes || undefined, couponCode: details.coupon || undefined, paymentMethod: method,
       });
+      if (r.redirectUrl) { window.location.assign(r.redirectUrl); return; } // hosted checkout; slot is held for 15 minutes
       setDone(r);
     } catch (e) {
       setErr(errText(e));
@@ -128,7 +131,15 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
             <div className="flex justify-between text-muted"><dt>{b.date}</dt><dd>{formatDateTime(new Date(slot.startAt), locale)}</dd></div>
             <div className="flex justify-between text-muted"><dt>{b.duration}</dt><dd>{minutes} {b.min}</dd></div>
             <div className="flex justify-between border-t border-border pt-2 text-lg font-extrabold"><dt>{b.total}</dt><dd>{formatEGP(total, locale)}</dd></div>
-            <p className="text-sm text-muted">{b.payAtShop}</p>
+            {onlinePayment ? (
+              <fieldset className="space-y-2 border-t border-border pt-3"><legend className="mb-1 text-sm font-semibold">{b.payMethod}</legend>
+                {(["CASH", "ONLINE"] as const).map((m) => (
+                  <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${method === m ? "border-accent bg-accent/10" : "border-border"}`}>
+                    <input type="radio" name="pay" checked={method === m} onChange={() => setMethod(m)} className="accent-[var(--accent)]" />
+                    <span>{m === "CASH" ? b.payAtShop : b.payOnline}</span>
+                  </label>))}
+              </fieldset>
+            ) : <p className="text-sm text-muted">{b.payAtShop}</p>}
             {!user && <p className="rounded-xl bg-accent/10 p-3 text-sm">{b.loginFirst}</p>}
           </dl>
         )}

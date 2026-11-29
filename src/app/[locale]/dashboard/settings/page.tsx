@@ -40,6 +40,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             { name: "maxAdvanceDays", label: t.dash.maxAdvance, type: "number", required: true, value: b.maxAdvanceDays },
             { name: "cancelWindowHours", label: t.dash.cancelWindow, type: "number", required: true, value: b.cancelWindowHours },
             { name: "autoConfirm", label: t.dash.autoConfirm, type: "checkbox", value: b.autoConfirm }, { name: "isActive", label: t.dash.accepting, type: "checkbox", value: b.isActive },
+            { name: "acceptsOnlinePayment", label: t.dash.acceptsOnline, type: "checkbox", value: b.acceptsOnlinePayment },
           ]} /></Card>
       <Card className="p-5"><h2 className="mb-3 font-bold">{t.dash.hours}</h2>
         <ScheduleEditor wrap="hours" url={`/api/dashboard/business/hours${q}`} hours={hours} days={t.dash.weekdays} labels={{ closed: t.dash.closed, open: t.dash.open, close: t.dash.close, breaks: t.dash.breaks, save: t.dash.save, saved: t.dash.saved, error: err }} /></Card>

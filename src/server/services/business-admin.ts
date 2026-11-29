@@ -4,7 +4,9 @@ import { addDays, cairoToUtcMs, utcToCairoDate } from "@/lib/time";
 import { db } from "../db";
 import { AppError } from "../errors";
 import { requireRole, type SessionUser } from "../auth/session";
-import { audit, notifyUser } from "../audit";
+import { audit } from "../audit";
+import { refundOnline } from "./payments";
+import { bookingEvent } from "../notifications";
 import { getStorage, validateImage } from "../providers/storage";
 
 /** Resolve the business a dashboard user manages. OWNER → their own; ADMIN → must name one. Throws FORBIDDEN otherwise. */
@@ -130,7 +132,7 @@ export async function removeDayOff(businessId: string, id: string) {
 /* ------------------------------ business ------------------------------ */
 export interface BusinessInput {
   nameAr: string; nameEn: string; descriptionAr?: string | null; descriptionEn?: string | null; phone: string; whatsapp?: string | null;
-  slotStepMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; cancelWindowHours: number; autoConfirm: boolean; isActive: boolean;
+  slotStepMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; cancelWindowHours: number; autoConfirm: boolean; isActive: boolean; acceptsOnlinePayment: boolean;
   address?: string; areaId?: string; lat?: number | null; lng?: number | null;
 }
 export async function updateBusiness(businessId: string, i: Partial<BusinessInput>, actorId: string) {
@@ -201,10 +203,13 @@ export async function transitionAppointment(businessId: string, id: string, acti
       ]);
     }
   }
-  if (t.to === "CANCELLED") await db.payment.updateMany({ where: { appointmentId: id, status: "PENDING" }, data: { status: "FAILED" } });
+  if (t.to === "CANCELLED") {
+    await db.payment.updateMany({ where: { appointmentId: id, status: "PENDING" }, data: { status: "FAILED" } });
+    await refundOnline(id, action);
+  }
   await audit(actorId, `appointment.${action}`, "Appointment", id);
-  const msg = { confirm: "Your appointment was confirmed / تم تأكيد موعدك", reject: "Your request was declined / تم رفض طلب الحجز", cancel: "Your appointment was cancelled by the shop / تم إلغاء موعدك من الصالون", complete: "", no_show: "" }[action];
-  if (msg) await notifyUser(appt!.customerId, "fade", msg);
+  const event = { confirm: "confirmed", reject: "rejected", cancel: "cancelled", complete: "completed", no_show: null }[action] as "confirmed" | "rejected" | "cancelled" | "completed" | null;
+  if (event) await bookingEvent(event, id);
 }
 
 export async function listAppointments(businessId: string, f: { from: Date; to: Date; barberId?: string; status?: AppointmentStatus }) {

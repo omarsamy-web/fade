@@ -38,7 +38,7 @@ Search: `GET /{locale}/explore?q=&city=&area=&category=&minPrice=&maxPrice=&minR
 | POST | /api/bookings/{id}/cancel | customer (within policy window), owner/admin any time |
 | POST | /api/bookings/{id}/reschedule | body: startAt; keeps the same barber |
 
-Double-booking protection: barber rows are locked (`SELECT … FOR UPDATE`) inside a transaction, availability is re-checked there, and a PostgreSQL exclusion constraint rejects overlapping active appointments as a last resort. Payment at this stage is cash at the shop only; online payment providers arrive in phase 8.
+Double-booking protection: barber rows are locked (`SELECT … FOR UPDATE`) inside a transaction, availability is re-checked there, and a PostgreSQL exclusion constraint rejects overlapping active appointments as a last resort. Cash at the shop is the default; online payment is described under phase 8.
 
 ## Business dashboard (phase 6)
 Pages under `/{locale}/dashboard` (OWNER or ADMIN): overview, appointments (day/week/month, filters, confirm/reject/cancel/complete/no-show, walk-ins), services, team (services per barber, weekly hours + one break per weekday in the UI, days off), settings (info, policies, weekly hours, holidays, logo/cover/gallery uploads), analytics.
@@ -50,4 +50,10 @@ Limits: the weekly-hours UI edits one range per weekday (the API accepts several
 Owners register a business at `/{locale}/dashboard` (`POST /api/businesses`); it stays hidden until an admin approves it. Customers can review completed bookings (`POST /api/reviews`) and file complaints (`POST /api/complaints`); a business owner can report a review (`POST /api/reviews/{id}/report`).
 Limits: verification has no document upload yet (status and notes only); coupons are entered by customers at booking but the booking UI shows no discount preview.
 
-Not yet implemented: Google login, real SMS/email delivery (dev adapters log to the server console).
+## Notifications and payments (phase 8)
+**Notifications**: every booking event (created, pending, confirmed, rejected, cancelled, rescheduled, completed) creates an in-app notice and sends WhatsApp to the customer, with SMS fallback if WhatsApp fails; the owner is notified of online bookings. Copy is Arabic or English by the customer's locale. Delivery is best effort: a failed message never fails or rolls back a booking, and each delivery is stored as a `Notification` row (`[failed]` prefix when it failed).
+**Online payment** (opt-in per business: dashboard → settings → *Accept online payment*, and only when `PAYMENT_PROVIDER` is configured): the customer chooses cash or online at the last booking step. Online bookings hold the slot as `PENDING` for 15 minutes and redirect to the provider's checkout. A signed webhook (`/api/payments/webhook/{provider}`) confirms the booking, records `CHARGE` and platform `COMMISSION`, and notifies everyone; failure or expiry cancels the booking and frees the slot. Webhooks are idempotent, verify the signature and check the amount. A payment arriving after expiry is refunded. Cancelling a paid booking refunds through providers with a refund API (mock); for Paymob and Fawry the audit log gets a `refund.manual_required` entry and the refund is done in the provider dashboard.
+
+**Honest status of integrations**: the provider ports, the mock provider and the whole booking/payment workflow are tested against a real database. The WhatsApp Cloud, HTTP SMS, Paymob and Fawry adapters are written from the providers' public documentation and tested with mocked HTTP and self-generated signatures only. None has been run against a live or sandbox account, so verify them with real credentials before launch (field names and signature field order in particular).
+
+Not yet implemented: Google login, email delivery.

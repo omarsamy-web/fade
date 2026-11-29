@@ -196,34 +196,35 @@ model Area {
 }
 
 model Business {
-  id                String             @id @default(cuid())
-  ownerId           String
-  owner             User               @relation(fields: [ownerId], references: [id])
-  slug              String             @unique
-  type              BusinessType       @default(SHOP)
-  nameAr            String
-  nameEn            String
-  descriptionAr     String?
-  descriptionEn     String?
-  phone             String
-  whatsapp          String?
-  logoUrl           String?
-  coverUrl          String?
-  isActive          Boolean            @default(true)
-  isFeatured        Boolean            @default(false)
-  verification      VerificationStatus @default(PENDING)
+  id                   String             @id @default(cuid())
+  ownerId              String
+  owner                User               @relation(fields: [ownerId], references: [id])
+  slug                 String             @unique
+  type                 BusinessType       @default(SHOP)
+  nameAr               String
+  nameEn               String
+  descriptionAr        String?
+  descriptionEn        String?
+  phone                String
+  whatsapp             String?
+  logoUrl              String?
+  coverUrl             String?
+  isActive             Boolean            @default(true)
+  isFeatured           Boolean            @default(false)
+  verification         VerificationStatus @default(PENDING)
   // booking policy
-  slotStepMinutes   Int                @default(15)
-  minNoticeMinutes  Int                @default(60)
-  maxAdvanceDays    Int                @default(30)
-  cancelWindowHours Int                @default(2)
-  autoConfirm       Boolean            @default(true)
+  slotStepMinutes      Int                @default(15)
+  minNoticeMinutes     Int                @default(60)
+  maxAdvanceDays       Int                @default(30)
+  cancelWindowHours    Int                @default(2)
+  autoConfirm          Boolean            @default(true)
+  acceptsOnlinePayment Boolean            @default(false)
   // denormalised for search/sort, maintained by review service
-  ratingAvg         Decimal            @default(0) @db.Decimal(3, 2)
-  ratingCount       Int                @default(0)
-  minPrice          Decimal?           @db.Decimal(10, 2)
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  ratingAvg            Decimal            @default(0) @db.Decimal(3, 2)
+  ratingCount          Int                @default(0)
+  minPrice             Decimal?           @db.Decimal(10, 2)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
 
   location        BusinessLocation?
   verificationDoc BusinessVerification?
@@ -402,29 +403,30 @@ model Coupon {
 }
 
 model Appointment {
-  id            String            @id @default(cuid())
-  businessId    String
-  business      Business          @relation(fields: [businessId], references: [id])
-  barberId      String
-  barber        Barber            @relation(fields: [barberId], references: [id])
-  customerId    String?
-  customer      User?             @relation(fields: [customerId], references: [id])
-  customerName  String
-  customerPhone String
-  startAt       DateTime
-  endAt         DateTime
-  status        AppointmentStatus @default(PENDING)
-  source        AppointmentSource @default(ONLINE)
-  subtotal      Decimal           @db.Decimal(10, 2)
-  discount      Decimal           @default(0) @db.Decimal(10, 2)
-  total         Decimal           @db.Decimal(10, 2)
-  couponId      String?
-  coupon        Coupon?           @relation(fields: [couponId], references: [id])
-  notes         String?
-  cancelledAt   DateTime?
-  cancelReason  String?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  id              String            @id @default(cuid())
+  businessId      String
+  business        Business          @relation(fields: [businessId], references: [id])
+  barberId        String
+  barber          Barber            @relation(fields: [barberId], references: [id])
+  customerId      String?
+  customer        User?             @relation(fields: [customerId], references: [id])
+  customerName    String
+  customerPhone   String
+  startAt         DateTime
+  endAt           DateTime
+  status          AppointmentStatus @default(PENDING)
+  source          AppointmentSource @default(ONLINE)
+  subtotal        Decimal           @db.Decimal(10, 2)
+  discount        Decimal           @default(0) @db.Decimal(10, 2)
+  total           Decimal           @db.Decimal(10, 2)
+  couponId        String?
+  coupon          Coupon?           @relation(fields: [couponId], references: [id])
+  notes           String?
+  cancelledAt     DateTime?
+  cancelReason    String?
+  paymentDeadline DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   items    AppointmentItem[]
   payments Payment[]

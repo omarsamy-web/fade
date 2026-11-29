@@ -172,6 +172,9 @@
     "confirm": "Confirm booking",
     "total": "Total",
     "payAtShop": "Pay cash at the shop",
+    "payMethod": "Payment method",
+    "payOnline": "Pay online now (slot held for 15 minutes)",
+    "onlineUnavailable": "Online payment is currently unavailable",
     "loginFirst": "Sign in to confirm your booking",
     "signIn": "Sign in",
     "done": "You're booked!",
@@ -303,7 +306,8 @@
     "conflict": "This action isn't available for the booking's current status",
     "slotTaken": "That time is not available",
     "notifSettings": "Notification settings",
-    "notifSoon": "WhatsApp and SMS channels are enabled in the notifications phase.",
+    "notifSoon": "You and your customers get in-app and WhatsApp messages (SMS fallback) for each booking and change. Channels are configured on the server.",
+    "acceptsOnline": "Accept online payment",
     "pickTime": "Time",
     "service": "Service"
   },
@@ -393,5 +397,16 @@
     "complain": "File a complaint",
     "subject": "Subject",
     "body": "Details"
+  },
+  "pay": {
+    "mockTitle": "Payment simulator (development only)",
+    "mockNote": "This page does not exist in production.",
+    "pay": "Simulate success",
+    "fail": "Simulate failure",
+    "paid": "Paid — booking confirmed",
+    "failed": "Payment failed — booking cancelled",
+    "account": "My bookings",
+    "fawryTitle": "Pay with Fawry",
+    "fawryNote": "Give this reference number at any Fawry outlet or in the Fawry app within 15 minutes to confirm your booking."
   }
 }

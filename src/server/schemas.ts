@@ -31,6 +31,7 @@ export const bookingSchema = z.object({
   customerPhone: z.string().min(8).max(20),
   notes: z.string().trim().max(500).optional(),
   couponCode: z.string().trim().max(40).optional(),
+  paymentMethod: z.enum(["CASH", "ONLINE"]).default("CASH"),
 });
 export const cancelSchema = z.object({ reason: z.string().trim().max(300).optional() });
 export const rescheduleSchema = z.object({ startAt: z.string().datetime() });
@@ -59,7 +60,7 @@ export const businessPatchSchema = z.object({
   phone: z.string().max(20), whatsapp: z.string().max(20).nullable().optional(),
   slotStepMinutes: z.number().int().refine((n) => [5, 10, 15, 20, 30, 60].includes(n)),
   minNoticeMinutes: z.number().int().min(0).max(1440), maxAdvanceDays: z.number().int().min(1).max(365),
-  cancelWindowHours: z.number().int().min(0).max(168), autoConfirm: z.boolean(), isActive: z.boolean(),
+  cancelWindowHours: z.number().int().min(0).max(168), autoConfirm: z.boolean(), isActive: z.boolean(), acceptsOnlinePayment: z.boolean(),
   address: z.string().trim().min(3).max(300), areaId: z.string().max(40), lat: z.number().min(-90).max(90).nullable().optional(), lng: z.number().min(-180).max(180).nullable().optional(),
 }).partial();
 export const statusSchema = z.object({ action: z.enum(["confirm", "reject", "cancel", "complete", "no_show"]), reason: z.string().trim().max(300).optional() });
