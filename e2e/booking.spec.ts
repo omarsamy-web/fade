@@ -13,7 +13,7 @@ test("security headers are present on pages and API responses", async ({ request
 });
 
 test("Arabic is the default language and is right-to-left", async ({ page }) => {
-  await page.goto("/", { extraHTTPHeaders: {} });
+  await page.goto("/");
   await expect(page).toHaveURL(/\/(ar|en)(\/|$)/);
   await page.goto("/ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
