@@ -1,0 +1,8 @@
+{
+  "brand": "fade",
+  "tagline": "Book the best barber near you in Egypt in seconds",
+  "nav": { "explore": "Explore", "forBarbers": "For barbers", "signIn": "Sign in", "language": "العربية" },
+  "hero": { "title": "A fresh cut, anywhere in Egypt", "subtitle": "Compare prices, see real availability and book the top barbers.", "search": "Search" },
+  "common": { "loading": "Loading…", "empty": "No results", "error": "Something went wrong, please try again", "success": "Done", "retry": "Retry" },
+  "design": { "title": "Design system", "buttons": "Buttons", "forms": "Forms", "states": "States", "price": "Price" }
+}
