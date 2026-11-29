@@ -63,6 +63,11 @@ export default async function ExplorePage({ params, searchParams }: { params: Pr
             <option value="price_desc">{e.priceDesc}</option>
             <option value="distance">{e.distance}</option>
           </select>
+          <select name="available" defaultValue={p.available ?? ""} aria-label={e.availability} className={sel}>
+            <option value="">{e.availability}</option>
+            <option value="today">{e.availToday}</option>
+            <option value="week">{e.availWeek}</option>
+          </select>
           {p.lat !== undefined && <input type="hidden" name="lat" value={p.lat} />}
           {p.lng !== undefined && <input type="hidden" name="lng" value={p.lng} />}
           <div className="flex gap-2 sm:col-span-2 lg:col-span-4">

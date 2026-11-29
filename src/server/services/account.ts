@@ -26,7 +26,7 @@ export async function removeFavorite(userId: string, businessId: string) {
 
 export async function getAccountData(userId: string) {
   const now = new Date();
-  const include = { business: { select: { slug: true, nameAr: true, nameEn: true } }, barber: { select: { nameAr: true, nameEn: true } }, items: true };
+  const include = { business: { select: { slug: true, nameAr: true, nameEn: true, maxAdvanceDays: true } }, barber: { select: { nameAr: true, nameEn: true } }, items: true };
   const [profile, upcoming, history, favorites, notifications] = await Promise.all([
     db.customerProfile.findUnique({ where: { userId } }),
     db.appointment.findMany({ where: { customerId: userId, startAt: { gte: now }, status: { in: ["PENDING", "CONFIRMED"] } }, include, orderBy: { startAt: "asc" }, take: 20 }),

@@ -21,3 +21,16 @@ export const profileSchema = z.object({
   locale: z.enum(["ar", "en"]).optional(),
 });
 export const favoriteSchema = z.object({ businessId: z.string().min(1).max(40) });
+
+export const bookingSchema = z.object({
+  businessId: z.string().min(1).max(40),
+  serviceIds: z.array(z.string().min(1).max(40)).min(1).max(5),
+  barberId: z.string().min(1).max(40),
+  startAt: z.string().datetime(),
+  customerName: z.string().trim().min(2).max(80),
+  customerPhone: z.string().min(8).max(20),
+  notes: z.string().trim().max(500).optional(),
+  couponCode: z.string().trim().max(40).optional(),
+});
+export const cancelSchema = z.object({ reason: z.string().trim().max(300).optional() });
+export const rescheduleSchema = z.object({ startAt: z.string().datetime() });

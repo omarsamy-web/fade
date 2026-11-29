@@ -28,6 +28,16 @@ Demo logins (dev seed only, password `Password123!`): `admin@fade.test`, `custom
 | POST | /api/auth/logout | — |
 | GET | /api/auth/me | — |
 
-Search: `GET /{locale}/explore?q=&city=&area=&category=&minPrice=&maxPrice=&minRating=&sort=popularity|rating|price_asc|price_desc|distance&lat=&lng=&page=`. Filtering by "has available appointments" and showing the next available slot arrive with the availability engine (phase 5).
+Search: `GET /{locale}/explore?q=&city=&area=&category=&minPrice=&maxPrice=&minRating=&sort=popularity|rating|price_asc|price_desc|distance&lat=&lng=&page=`. `available=today|week` filters by real availability and cards show the next open slot.
+
+## Booking API (phase 5)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /api/businesses/{slug}/availability?date=YYYY-MM-DD&serviceIds=a,b&barberId=any\|id | public; times are UTC ISO, rules evaluated in Africa/Cairo |
+| POST | /api/bookings | login required; body: businessId, serviceIds[], barberId (or "any"), startAt, customerName, customerPhone, notes?, couponCode? |
+| POST | /api/bookings/{id}/cancel | customer (within policy window), owner/admin any time |
+| POST | /api/bookings/{id}/reschedule | body: startAt; keeps the same barber |
+
+Double-booking protection: barber rows are locked (`SELECT … FOR UPDATE`) inside a transaction, availability is re-checked there, and a PostgreSQL exclusion constraint rejects overlapping active appointments as a last resort. Payment at this stage is cash at the shop only; online payment providers arrive in phase 8.
 
 Not yet implemented: Google login, real SMS/email delivery (dev adapters log to the server console).

@@ -29,14 +29,14 @@ export async function clearSessionCookie() {
 type Opts<T> = { schema?: ZodType<T>; limit?: { key: string; max: number; windowMs: number }; mutating?: boolean };
 
 /** Wraps a route handler: origin check, rate limit, zod validation, uniform error mapping. */
-export function route<T = undefined>(opts: Opts<T>, fn: (input: T) => Promise<unknown>) {
-  return async (req: Request) => {
+export function route<T = undefined, P = Record<string, string>>(opts: Opts<T>, fn: (input: T, req: Request, params: P) => Promise<unknown>) {
+  return async (req: Request, ctx: { params: Promise<P> }) => {
     try {
       if (opts.mutating !== false) await assertSameOrigin();
       if (opts.limit) rateLimit(`${opts.limit.key}:${await clientIp()}`, opts.limit.max, opts.limit.windowMs);
       let input = undefined as T;
       if (opts.schema) input = opts.schema.parse(await req.json().catch(() => ({})));
-      const out = await fn(input);
+      const out = await fn(input, req, (await ctx?.params) ?? ({} as P));
       return NextResponse.json(out ?? { ok: true });
     } catch (e) {
       if (e instanceof ZodError) return NextResponse.json({ error: "VALIDATION", issues: e.issues.map((i) => ({ path: i.path, message: i.message })) }, { status: 400 });

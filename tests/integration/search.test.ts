@@ -62,3 +62,19 @@ describe("searchBusinesses", () => {
     expect((await db.business.count())).toBe(4);
   });
 });
+
+describe("availability-aware search", () => {
+  it("shows next available slot and filters by availability", async () => {
+    const owner = await db.user.findFirstOrThrow();
+    const alpha = await db.business.findFirstOrThrow({ where: { slug: "alpha" } });
+    const svc = await db.service.findFirstOrThrow({ where: { businessId: alpha.id } });
+    // give alpha one barber who works every day 00:00-24:00 so something is always bookable; others have no barbers
+    await db.workingHours.createMany({ data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ businessId: alpha.id, weekday, startMin: 0, endMin: 1440 })) });
+    await db.barber.create({ data: { businessId: alpha.id, nameAr: "ا", nameEn: "A", services: { create: { serviceId: svc.id } } } });
+    void owner;
+    const all = await searchBusinesses(parseSearch({}));
+    expect(all.items.find((b) => b.slug === "alpha")?.nextAvailableAt).toBeInstanceOf(Date);
+    expect(all.items.find((b) => b.slug === "bravo")?.nextAvailableAt).toBeNull();
+    expect((await searchBusinesses(parseSearch({ available: "week" }))).items.map((b) => b.slug)).toEqual(["alpha"]);
+  });
+});

@@ -5,6 +5,7 @@ import { formatDateTime, formatEGP } from "@/lib/format";
 import { pageContext } from "@/server/page-helpers";
 import { getAccountData } from "@/server/services/account";
 import { BusinessCard } from "@/components/business-card";
+import { ManageBooking } from "@/components/manage-booking";
 import { ProfileForm } from "@/components/profile-form";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +18,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const { locale, t, user } = await pageContext(params);
   if (!user) redirect(`/${locale}/login?next=/${locale}/account`);
   const d = await getAccountData(user.id);
-  const list = (rows: typeof d.upcoming, empty: string) =>
+  const list = (rows: typeof d.upcoming, empty: string, manage = false) =>
     rows.length ? (
       <ul className="divide-y divide-border">
         {rows.map((a) => (
@@ -26,7 +27,8 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
               <Link href={`/${locale}/b/${a.business.slug}`} className="font-semibold">{loc(a.business, "name", locale)}</Link>
               <p className="text-sm text-muted">{formatDateTime(a.startAt, locale)} · {loc(a.barber, "name", locale)}</p>
             </div>
-            <div className="flex items-center gap-2"><Badge tone={a.status === "CANCELLED" || a.status === "NO_SHOW" ? "danger" : a.status === "COMPLETED" ? "success" : "accent"}>{a.status}</Badge><span className="font-semibold">{formatEGP(Number(a.total), locale)}</span></div>
+            <div className="flex items-center gap-2"><Badge tone={a.status === "CANCELLED" || a.status === "NO_SHOW" ? "danger" : a.status === "COMPLETED" ? "success" : "accent"}>{t.book.status[a.status]}</Badge><span className="font-semibold">{formatEGP(Number(a.total), locale)}</span></div>
+            {manage && <ManageBooking id={a.id} slug={a.business.slug} serviceIds={a.items.map((i) => i.serviceId)} barberId={a.barberId} locale={locale} maxAdvanceDays={a.business.maxAdvanceDays} t={t} />}
           </li>
         ))}
       </ul>
@@ -40,7 +42,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           <h2 className="mb-3 font-bold">{t.account.profile}</h2>
           <ProfileForm initial={{ name: user.name, savedPhone: d.profile?.savedPhone ?? user.phone ?? "" }} labels={{ name: t.auth.name, phone: t.auth.phone, save: t.account.save, saved: t.account.saved, invalidPhone: t.auth.invalidPhone, error: t.common.error }} />
         </Card>
-        <Card className="p-5"><h2 className="mb-3 font-bold">{t.account.upcoming}</h2>{list(d.upcoming, t.account.noUpcoming)}</Card>
+        <Card className="p-5"><h2 className="mb-3 font-bold">{t.account.upcoming}</h2>{list(d.upcoming, t.account.noUpcoming, true)}</Card>
         <Card className="p-5"><h2 className="mb-3 font-bold">{t.account.history}</h2>{list(d.history, t.account.noHistory)}</Card>
         <section>
           <h2 className="mb-3 font-bold">{t.account.favorites}</h2>

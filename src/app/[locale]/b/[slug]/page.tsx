@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
@@ -59,7 +60,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
           </div>
           <div className="flex items-center gap-2">
             <FavoriteButton businessId={b.id} initial={isFav} loggedIn={!!user} locale={locale} labels={{ add: t.shop.favorite, remove: t.shop.unfavorite }} />
-            <a href="#services" className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground">{t.shop.book}</a>
+            <Link href={`/${locale}/b/${b.slug}/book`} className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground">{t.shop.book}</Link>
           </div>
         </div>
 
@@ -75,7 +76,8 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
                       <p className="font-semibold">{loc(s, "name", locale)} <Badge>{loc(s.category, "name", locale)}</Badge></p>
                       <p className="text-sm text-muted">{s.durationMin} {t.shop.min}</p>
                     </div>
-                    <div className="text-end">
+                    <div className="flex items-center gap-3 text-end">
+                      <Link href={`/${locale}/b/${b.slug}/book?service=${s.id}`} className="rounded-lg border border-border px-3 py-1 text-sm font-semibold hover:border-accent">{t.shop.book}</Link>
                       {s.discountPrice ? (<><span className="text-sm text-muted line-through">{formatEGP(Number(s.price), locale)}</span> <span className="font-bold text-accent">{formatEGP(Number(s.discountPrice), locale)}</span></>) : <span className="font-bold">{formatEGP(Number(s.price), locale)}</span>}
                     </div>
                   </li>

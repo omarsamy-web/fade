@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { haversineKm } from "@/lib/geo";
 import { db } from "../db";
+import { nextAvailableMany } from "./availability";
 
 export const PAGE_SIZE = 12;
 const MAX_DISTANCE_CANDIDATES = 2000;
@@ -18,6 +19,7 @@ export const searchSchema = z.object({
   sort: z.enum(["popularity", "rating", "price_asc", "price_desc", "distance"]).default("popularity"),
   lat: num.min(-90).max(90).optional(),
   lng: num.min(-180).max(180).optional(),
+  available: z.enum(["today", "week"]).optional(),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 export type SearchParams = z.infer<typeof searchSchema>;
@@ -64,36 +66,42 @@ const orderFor = (sort: SearchParams["sort"]): Prisma.BusinessOrderByWithRelatio
   }
 };
 
+const AVAILABLE_CANDIDATE_CAP = 150;
+
 export async function searchBusinesses(p: SearchParams) {
   const where = buildWhere(p);
   const skip = (p.page - 1) * PAGE_SIZE;
-  const hasPoint = p.lat !== undefined && p.lng !== undefined;
-  const point = hasPoint ? { lat: p.lat as number, lng: p.lng as number } : null;
+  const point = p.lat !== undefined && p.lng !== undefined ? { lat: p.lat, lng: p.lng } : null;
+  const km = (l: { lat: number | null; lng: number | null } | null) => (point && l?.lat != null && l.lng != null ? haversineKm(point, { lat: l.lat, lng: l.lng }) : null);
 
+  if (p.available) {
+    // Availability is computed from schedules, so filter over a capped candidate set then paginate in memory.
+    const cands = await db.business.findMany({ where, include, orderBy: orderFor(p.sort), take: AVAILABLE_CANDIDATE_CAP });
+    const next = await nextAvailableMany(cands.map((c) => c.id), p.available === "today" ? 0 : 7);
+    let rows = cands.filter((c) => next.get(c.id)).map((c) => ({ ...c, distanceKm: km(c.location), nextAvailableAt: next.get(c.id) ?? null }));
+    if (p.sort === "distance" && point) rows = rows.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+    return { total: rows.length, items: rows.slice(skip, skip + PAGE_SIZE) };
+  }
+
+  let total: number;
+  let items: (Awaited<ReturnType<typeof fetchPage>>[number] & { distanceKm: number | null })[];
   if (p.sort === "distance" && point) {
     // Distance is computed in-process over a capped candidate set. For very large catalogues, move to PostGIS.
     const cands = await db.business.findMany({ where, select: { id: true, location: { select: { lat: true, lng: true } } }, take: MAX_DISTANCE_CANDIDATES });
-    const ranked = cands
-      .map((c) => ({ id: c.id, km: c.location?.lat != null && c.location.lng != null ? haversineKm(point, { lat: c.location.lat, lng: c.location.lng }) : Infinity }))
-      .sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
+    const ranked = cands.map((c) => ({ id: c.id, km: km(c.location) ?? Infinity })).sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
     const slice = ranked.slice(skip, skip + PAGE_SIZE);
     const rows = await db.business.findMany({ where: { id: { in: slice.map((s) => s.id) } }, include });
     const byId = new Map(rows.map((r) => [r.id, r]));
-    return {
-      total: ranked.length,
-      items: slice.flatMap((s) => (byId.has(s.id) ? [{ ...byId.get(s.id)!, distanceKm: Number.isFinite(s.km) ? s.km : null }] : [])),
-    };
+    total = ranked.length;
+    items = slice.flatMap((s) => (byId.has(s.id) ? [{ ...byId.get(s.id)!, distanceKm: Number.isFinite(s.km) ? s.km : null }] : []));
+  } else {
+    const [count, rows] = await Promise.all([db.business.count({ where }), fetchPage(where, p.sort, skip)]);
+    total = count;
+    items = rows.map((r) => ({ ...r, distanceKm: km(r.location) }));
   }
-
-  const [total, rows] = await Promise.all([
-    db.business.count({ where }),
-    db.business.findMany({ where, include, orderBy: orderFor(p.sort), skip, take: PAGE_SIZE }),
-  ]);
-  return {
-    total,
-    items: rows.map((r) => ({
-      ...r,
-      distanceKm: point && r.location?.lat != null && r.location.lng != null ? haversineKm(point, { lat: r.location.lat, lng: r.location.lng }) : null,
-    })),
-  };
+  const next = await nextAvailableMany(items.map((i) => i.id), 7);
+  return { total, items: items.map((i) => ({ ...i, nextAvailableAt: next.get(i.id) ?? null })) };
 }
+
+const fetchPage = (where: Prisma.BusinessWhereInput, sort: SearchParams["sort"], skip: number) =>
+  db.business.findMany({ where, include, orderBy: orderFor(sort), skip, take: PAGE_SIZE });
