@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { controlClass, selectClass, textareaClass } from "@/components/ui/control";
 
 export type Field =
   | { name: string; label: string; type: "text" | "textarea" | "tel" | "datetime-local" | "date"; value?: string | null; required?: boolean; nullable?: boolean }
@@ -11,7 +12,6 @@ export type Field =
   | { name: string; label: string; type: "checkbox"; value?: boolean }
   | { name: string; label: string; type: "multi"; value?: string[]; options: { value: string; label: string }[] };
 
-const cls = "h-11 w-full rounded-xl border border-border bg-surface px-3";
 
 /** Maps API error details to a short human message. */
 export function describeError(e: unknown, fallback: string) {
@@ -66,13 +66,13 @@ export function JsonForm({ fields, url, method = "POST", submitLabel, savedLabel
             ) : (
               <>
                 <span className="mb-1 block">{f.label}</span>
-                {f.type === "textarea" ? <textarea name={f.name} defaultValue={f.value ?? ""} rows={3} className="w-full rounded-xl border border-border bg-surface p-3" />
-                  : f.type === "select" ? <select name={f.name} defaultValue={f.value} className={cls}>{f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+                {f.type === "textarea" ? <textarea name={f.name} defaultValue={f.value ?? ""} rows={3} className={textareaClass} />
+                  : f.type === "select" ? <select name={f.name} defaultValue={f.value} className={selectClass}>{f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
                   : f.type === "multi" ? (
                     <span className="flex flex-wrap gap-3">{f.options.map((o) => (
                       <span key={o.value} className="flex items-center gap-2 font-normal"><input type="checkbox" name={f.name} value={o.value} defaultChecked={f.value?.includes(o.value)} className="size-4 accent-[var(--accent)]" />{o.label}</span>
                     ))}</span>
-                  ) : <input name={f.name} type={f.type} step={f.type === "number" ? (f.step ?? 1) : undefined} defaultValue={f.value ?? ""} required={f.required} className={cls} dir={f.type === "tel" ? "ltr" : undefined} />}
+                  ) : <input name={f.name} type={f.type} step={f.type === "number" ? (f.step ?? 1) : undefined} defaultValue={f.value ?? ""} required={f.required} className={controlClass} dir={f.type === "tel" ? "ltr" : undefined} />}
               </>
             )}
           </label>
@@ -141,7 +141,7 @@ export function ScheduleEditor({ url, hours, breaks, withBreaks, days, labels, w
       setMsg({ ok: true, text: labels.saved }); router.refresh();
     } catch (err) { setMsg({ ok: false, text: describeError(err, labels.error) }); } finally { setBusy(false); }
   }
-  const time = (name: string, v?: number) => <input type="time" name={name} defaultValue={v !== undefined ? toHHMM(v === 1440 ? 1439 : v) : ""} className="h-10 rounded-lg border border-border bg-surface px-2" dir="ltr" />;
+  const time = (name: string, v?: number) => <input type="time" name={name} defaultValue={v !== undefined ? toHHMM(v === 1440 ? 1439 : v) : ""} className={controlClass} dir="ltr" />;
   return (
     <form onSubmit={submit} className="space-y-3">
       <p className="text-xs text-muted">{labels.open} / {labels.close} — {labels.closed}: ∅</p>

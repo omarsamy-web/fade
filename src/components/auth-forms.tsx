@@ -72,7 +72,7 @@ export function AuthForm({ mode, locale, t, next, owner }: { mode: "login" | "re
       )}
       {info && <p role="status" className="text-sm text-success">{info}</p>}
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}
-      <button type="button" className="text-sm text-accent underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setErr(null); setOtpSent(false); }}>
+      <button type="button" className="text-sm text-accent-strong underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setErr(null); setOtpSent(false); }}>
         {method === "email" ? t.usePhone : t.useEmail}
       </button>
     </div>
