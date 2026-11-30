@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Tabs } from "@/components/ui/tabs";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { SessionUser } from "@/server/auth/session";
@@ -13,16 +13,11 @@ export function DashShell({ locale, t, user, active, q = "", businessName, child
     <>
       <SiteHeader locale={locale} t={t} user={user} switchPath={`/dashboard${active === "overview" ? "" : "/" + active}`} />
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="text-2xl font-extrabold">{t.dash.title}{businessName ? <span className="text-muted"> · {businessName}</span> : null}</h1>
-        <nav className="mt-4 flex gap-1 overflow-x-auto border-b border-border" aria-label={t.dash.title}>
-          {tabs.map((k) => (
-            <Link key={k} href={`/${locale}/dashboard${k === "overview" ? "" : "/" + k}${q}`} aria-current={active === k ? "page" : undefined}
-              className={`whitespace-nowrap px-4 py-2 text-sm font-semibold ${active === k ? "border-b-2 border-accent text-accent" : "text-muted hover:text-foreground"}`}>
-              {t.dash[k]}
-            </Link>
-          ))}
-        </nav>
-        <main className="mt-6 space-y-6">{children}</main>
+        <h1 className="text-2xl font-extrabold md:text-3xl">{t.dash.title}{businessName ? <span className="text-muted"> · {businessName}</span> : null}</h1>
+        <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+          <Tabs sidebar active={active} label={t.dash.title} className="lg:self-start" items={tabs.map((k) => ({ key: k, href: `/${locale}/dashboard${k === "overview" ? "" : "/" + k}${q}`, label: t.dash[k] }))} />
+          <main className="mt-6 min-w-0 space-y-6 lg:mt-0">{children}</main>
+        </div>
       </div>
       <SiteFooter t={t} />
     </>

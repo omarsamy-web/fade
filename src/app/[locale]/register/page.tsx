@@ -18,7 +18,7 @@ export default async function RegisterPage({ params, searchParams }: { params: P
         <Card className="space-y-5 p-6">
           <h1 className="text-2xl font-extrabold">{t.auth.registerTitle}</h1>
           <AuthForm mode="register" locale={locale} t={t.auth} owner={owner === "1"} />
-          <p className="text-sm text-muted">{t.auth.haveAccount} <Link className="font-semibold text-accent" href={`/${locale}/login`}>{t.nav.signIn}</Link></p>
+          <p className="text-sm text-muted">{t.auth.haveAccount} <Link className="font-semibold text-accent-strong" href={`/${locale}/login`}>{t.nav.signIn}</Link></p>
         </Card>
       </main>
       <SiteFooter t={t} />

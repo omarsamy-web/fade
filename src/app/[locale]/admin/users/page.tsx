@@ -6,6 +6,8 @@ import { AdminShell, Pager } from "@/components/dash/admin-shell";
 import { ActionButton } from "@/components/dash/forms";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { controlClass, selectClass } from "@/components/ui/control";
+import { buttonClass } from "@/components/ui/button";
 
 export const metadata = { title: "Users", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -21,9 +23,9 @@ export default async function UsersPage({ params, searchParams }: { params: Prom
   return (
     <AdminShell locale={locale} t={t} user={user} active="users">
       <form className="flex flex-wrap gap-2" method="get">
-        <input name="q" defaultValue={sp.q} placeholder={t.admin.search} className="h-10 rounded-lg border border-border bg-surface px-3" />
-        <select name="role" defaultValue={role ?? ""} className="h-10 rounded-lg border border-border bg-surface px-2"><option value="">{t.admin.allRoles}</option>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
-        <button className="h-10 rounded-lg bg-charcoal px-4 text-white">OK</button><span className="self-center text-muted">{total}</span>
+        <input name="q" defaultValue={sp.q} placeholder={t.admin.search} className={controlClass} />
+        <select name="role" defaultValue={role ?? ""} className={selectClass}><option value="">{t.admin.allRoles}</option>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+        <button className={buttonClass("secondary", "sm")}>OK</button><span className="self-center text-muted">{total}</span>
       </form>
       <Card className="divide-y divide-border">
         {items.map((u) => (
