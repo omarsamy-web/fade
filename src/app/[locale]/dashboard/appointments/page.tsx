@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { selectClass } from "@/components/ui/control";
 import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Appointments", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -75,8 +76,8 @@ export default async function AppointmentsPage({ params, searchParams }: { param
       <form className="flex flex-wrap gap-2" method="get">
         <input type="hidden" name="date" value={date} /><input type="hidden" name="view" value={view} />
         {sp.businessId && <input type="hidden" name="businessId" value={sp.businessId} />}
-        <select name="barber" defaultValue={sp.barber ?? ""} className={selectClass}><option value="">{t.dash.allBarbers}</option>{barbers.map((b) => <option key={b.id} value={b.id}>{loc(b, "name", locale)}</option>)}</select>
-        <select name="status" defaultValue={sp.status ?? ""} className={selectClass}><option value="">{t.dash.allStatuses}</option>{STATUSES.map((s) => <option key={s} value={s}>{t.book.status[s]}</option>)}</select>
+        <select name="barber" defaultValue={sp.barber ?? ""} className={cn(selectClass, "w-auto")}><option value="">{t.dash.allBarbers}</option>{barbers.map((b) => <option key={b.id} value={b.id}>{loc(b, "name", locale)}</option>)}</select>
+        <select name="status" defaultValue={sp.status ?? ""} className={cn(selectClass, "w-auto")}><option value="">{t.dash.allStatuses}</option>{STATUSES.map((s) => <option key={s} value={s}>{t.book.status[s]}</option>)}</select>
         <button className={buttonClass("secondary", "sm")}>OK</button>
       </form>
 

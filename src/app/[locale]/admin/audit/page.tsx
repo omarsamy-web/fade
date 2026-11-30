@@ -5,6 +5,7 @@ import { AdminShell, Pager } from "@/components/dash/admin-shell";
 import { Card } from "@/components/ui/card";
 import { controlClass } from "@/components/ui/control";
 import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Audit log", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function AuditPage({ params, searchParams }: { params: Prom
   const rows = await listAuditLogs({ action: sp.action?.slice(0, 40), page });
   return (
     <AdminShell locale={locale} t={t} user={user} active="audit">
-      <form className="flex gap-2" method="get"><input name="action" defaultValue={sp.action} placeholder={t.admin.action} className={controlClass} /><button className={buttonClass("secondary", "sm")}>OK</button></form>
+      <form className="flex gap-2" method="get"><input name="action" defaultValue={sp.action} placeholder={t.admin.action} className={cn(controlClass, "w-auto")} /><button className={buttonClass("secondary", "sm")}>OK</button></form>
       <Card className="divide-y divide-border">
         {rows.length === 0 && <p className="p-4 text-muted">{t.common.empty}</p>}
         {rows.map((r) => (

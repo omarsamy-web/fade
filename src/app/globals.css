@@ -45,7 +45,7 @@
 
 /* Sticky footer: content grows, footer sits at the bottom on short pages. */
 body { display: flex; flex-direction: column; }
-body > main, body > div:not([data-nextjs-toast]) { flex: 1 0 auto; }
+body > main, body > div:not([data-nextjs-toast]) { flex: 1 0 auto; width: 100%; }
 
 /* Arabic needs more generous line-height and slightly lighter display weights. */
 html[lang="ar"] body { line-height: 1.7; }
@@ -64,3 +64,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Custom select chevron that sits at the inline-end in both LTR and RTL. */
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b6b73'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  background-position: right 0.75rem center;
+}
+[dir="rtl"] .select-chevron { background-position: left 0.75rem center; }

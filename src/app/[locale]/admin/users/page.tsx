@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { controlClass, selectClass } from "@/components/ui/control";
 import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Users", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -23,8 +24,8 @@ export default async function UsersPage({ params, searchParams }: { params: Prom
   return (
     <AdminShell locale={locale} t={t} user={user} active="users">
       <form className="flex flex-wrap gap-2" method="get">
-        <input name="q" defaultValue={sp.q} placeholder={t.admin.search} className={controlClass} />
-        <select name="role" defaultValue={role ?? ""} className={selectClass}><option value="">{t.admin.allRoles}</option>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+        <input name="q" defaultValue={sp.q} placeholder={t.admin.search} className={cn(controlClass, "w-auto")} />
+        <select name="role" defaultValue={role ?? ""} className={cn(selectClass, "w-auto")}><option value="">{t.admin.allRoles}</option>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
         <button className={buttonClass("secondary", "sm")}>OK</button><span className="self-center text-muted">{total}</span>
       </form>
       <Card className="divide-y divide-border">
