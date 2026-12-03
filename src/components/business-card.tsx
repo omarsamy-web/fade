@@ -43,7 +43,7 @@ export function BusinessCard({ b, locale, t }: { b: B; locale: Locale; t: Dictio
           {b.nextAvailableAt && <p className="text-xs font-semibold text-success">{t.explore.nextSlot}: {formatDateTime(b.nextAvailableAt, locale)}</p>}
           <div className="flex items-center justify-between text-sm">
             <span>{b.ratingCount > 0 ? `★ ${rating.toFixed(1)} (${b.ratingCount})` : "—"}{b.distanceKm != null && ` · ${b.distanceKm < 10 ? b.distanceKm.toFixed(1) : Math.round(b.distanceKm)} km`}</span>
-            {price !== null && <span className="font-semibold text-accent">{t.home.from} {formatEGP(price, locale)}</span>}
+            {price !== null && <span className="font-semibold text-accent-strong">{t.home.from} {formatEGP(price, locale)}</span>}
           </div>
         </div>
       </Card>

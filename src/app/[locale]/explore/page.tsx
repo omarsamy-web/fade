@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { loc } from "@/i18n/loc";
 import { db } from "@/server/db";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { PAGE_SIZE, parseSearch, searchBusinesses } from "@/server/services/search";
 import { BusinessCard } from "@/components/business-card";
 import { LocateButton } from "@/components/locate-button";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { Pagination } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
+import { controlClass, selectClass } from "@/components/ui/control";
 
 export const metadata = { title: "Explore" };
 export const dynamic = "force-dynamic";
 
-const sel = "h-11 w-full rounded-xl border border-border bg-surface px-3";
 
 export default async function ExplorePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const raw = await searchParams;
   const p = parseSearch(raw);
   const [{ items, total }, cities, areas, categories] = await Promise.all([
@@ -35,39 +36,44 @@ export default async function ExplorePage({ params, searchParams }: { params: Pr
     <>
       <SiteHeader locale={locale} t={t} user={user} switchPath="/explore" />
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="text-3xl font-extrabold">{e.title}</h1>
+        <h1 className="text-2xl font-extrabold md:text-3xl">{e.title}</h1>
         <form className="mt-5 grid gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-4" method="get">
-          <input name="q" defaultValue={p.q} placeholder={t.home.searchPlaceholder} aria-label={t.home.searchPlaceholder} className={sel} />
-          <select name="city" defaultValue={p.city ?? ""} aria-label={e.allCities} className={sel}>
+          <input name="q" defaultValue={p.q} placeholder={t.home.searchPlaceholder} aria-label={t.home.searchPlaceholder} className={controlClass} />
+          <select name="city" defaultValue={p.city ?? ""} aria-label={e.allCities} className={selectClass}>
             <option value="">{e.allCities}</option>
             {cities.map((c) => <option key={c.id} value={c.slug}>{loc(c, "name", locale)}</option>)}
           </select>
-          <select name="area" defaultValue={p.area ?? ""} aria-label={t.home.city} className={sel}>
-            <option value="">{t.home.allAreas}</option>
-            {areas.map((a) => <option key={a.id} value={a.slug}>{loc(a, "name", locale)} — {loc(a.city, "name", locale)}</option>)}
-          </select>
-          <select name="category" defaultValue={p.category ?? ""} aria-label={e.allServices} className={sel}>
+          <select name="category" defaultValue={p.category ?? ""} aria-label={e.allServices} className={selectClass}>
             <option value="">{e.allServices}</option>
             {categories.map((c) => <option key={c.id} value={c.slug}>{loc(c, "name", locale)}</option>)}
           </select>
-          <input name="minPrice" type="number" min={0} inputMode="numeric" defaultValue={p.minPrice} placeholder={e.minPrice} aria-label={e.minPrice} className={sel} />
-          <input name="maxPrice" type="number" min={0} inputMode="numeric" defaultValue={p.maxPrice} placeholder={e.maxPrice} aria-label={e.maxPrice} className={sel} />
-          <select name="minRating" defaultValue={p.minRating ?? ""} aria-label={e.anyRating} className={sel}>
-            <option value="">{e.anyRating}</option>
-            {[4.5, 4, 3].map((r) => <option key={r} value={r}>★ {r}+ {e.ratingUp}</option>)}
-          </select>
-          <select name="sort" defaultValue={p.sort} aria-label={e.sort} className={sel}>
+          <select name="sort" defaultValue={p.sort} aria-label={e.sort} className={selectClass}>
             <option value="popularity">{e.popularity}</option>
             <option value="rating">{e.rating}</option>
             <option value="price_asc">{e.priceAsc}</option>
             <option value="price_desc">{e.priceDesc}</option>
             <option value="distance">{e.distance}</option>
           </select>
-          <select name="available" defaultValue={p.available ?? ""} aria-label={e.availability} className={sel}>
-            <option value="">{e.availability}</option>
-            <option value="today">{e.availToday}</option>
-            <option value="week">{e.availWeek}</option>
-          </select>
+          <details className="group sm:col-span-2 lg:col-span-4" open={!!(p.area || p.minPrice !== undefined || p.maxPrice !== undefined || p.minRating !== undefined || p.available)}>
+            <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-semibold text-accent-strong hover:bg-border/60 [&::-webkit-details-marker]:hidden"><span aria-hidden className="transition group-open:rotate-90 rtl:-scale-x-100">›</span>{e.filters}</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <select name="area" defaultValue={p.area ?? ""} aria-label={t.home.city} className={selectClass}>
+              <option value="">{t.home.allAreas}</option>
+              {areas.map((a) => <option key={a.id} value={a.slug}>{loc(a, "name", locale)} — {loc(a.city, "name", locale)}</option>)}
+            </select>
+            <input name="minPrice" type="number" min={0} inputMode="numeric" defaultValue={p.minPrice} placeholder={e.minPrice} aria-label={e.minPrice} className={controlClass} />
+            <input name="maxPrice" type="number" min={0} inputMode="numeric" defaultValue={p.maxPrice} placeholder={e.maxPrice} aria-label={e.maxPrice} className={controlClass} />
+            <select name="minRating" defaultValue={p.minRating ?? ""} aria-label={e.anyRating} className={selectClass}>
+              <option value="">{e.anyRating}</option>
+              {[4.5, 4, 3].map((r) => <option key={r} value={r}>★ {r}+ {e.ratingUp}</option>)}
+            </select>
+            <select name="available" defaultValue={p.available ?? ""} aria-label={e.availability} className={selectClass}>
+              <option value="">{e.availability}</option>
+              <option value="today">{e.availToday}</option>
+              <option value="week">{e.availWeek}</option>
+            </select>
+            </div>
+          </details>
           {p.lat !== undefined && <input type="hidden" name="lat" value={p.lat} />}
           {p.lng !== undefined && <input type="hidden" name="lng" value={p.lng} />}
           <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
@@ -82,13 +88,7 @@ export default async function ExplorePage({ params, searchParams }: { params: Pr
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((b) => <BusinessCard key={b.id} b={b} locale={locale} t={t} />)}</div>
         ) : <p className="mt-10 text-center text-muted">{e.empty}</p>}
 
-        {pages > 1 && (
-          <nav className="mt-8 flex items-center justify-center gap-4" aria-label="pagination">
-            {p.page > 1 ? <Link href={link(p.page - 1)} className="font-semibold text-accent">{e.prev}</Link> : <span className="text-muted">{e.prev}</span>}
-            <span>{e.page} {p.page} / {pages}</span>
-            {p.page < pages ? <Link href={link(p.page + 1)} className="font-semibold text-accent">{e.next}</Link> : <span className="text-muted">{e.next}</span>}
-          </nav>
-        )}
+        {pages > 1 && <div className="mt-8"><Pagination href={link} page={p.page} pages={pages} prev={e.prev} next={e.next} label={e.page} /></div>}
       </main>
       <SiteFooter t={t} />
     </>

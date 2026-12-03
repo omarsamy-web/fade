@@ -8,6 +8,7 @@
     "language": "English",
     "account": "حسابي",
     "logout": "تسجيل الخروج",
+    "menu": "القائمة",
     "register": "إنشاء حساب"
   },
   "hero": {
@@ -374,6 +375,11 @@
     "entity": "الكيان",
     "prev": "السابق",
     "next": "التالي",
+    "all": "الكل",
+    "openDashboard": "فتح لوحة التحكم",
+    "backToAdmin": "العودة للإدارة",
+    "ownerPortal": "بوابة صاحب الصالون",
+    "adminPortal": "بوابة الإدارة",
     "registerBusiness": "سجّل صالونك",
     "registerIntro": "أرسل بيانات نشاطك وسيراجعها فريقنا قبل ظهوره للعملاء.",
     "pendingNotice": "نشاطك قيد المراجعة ولن يظهر للعملاء حتى تتم الموافقة.",

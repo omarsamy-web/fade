@@ -20,7 +20,7 @@ export default async function ModerationPage({ params, searchParams }: { params:
     <AdminShell locale={locale} t={t} user={user} active="moderation">
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">{t.shop.reviews}</h2>
-          <Link href={`/${locale}/admin/moderation${reportedOnly ? "" : "?reported=1"}`} className="text-sm font-semibold text-accent">{reportedOnly ? t.home.viewAll : t.admin.reportedOnly}</Link></div>
+          <Link href={`/${locale}/admin/moderation${reportedOnly ? "" : "?reported=1"}`} className="text-sm font-semibold text-accent-strong">{reportedOnly ? t.home.viewAll : t.admin.reportedOnly}</Link></div>
         {reviews.length === 0 ? <p className="text-muted">{t.common.empty}</p> : (
           <ul className="divide-y divide-border">{reviews.map((r) => (
             <li key={r.id} className="space-y-1 py-3">

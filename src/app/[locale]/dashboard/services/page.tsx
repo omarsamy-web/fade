@@ -42,7 +42,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
           <details>
             <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
               <span className="font-bold">{loc(s, "name", locale)} {catById.get(s.categoryId) && <Badge>{loc(catById.get(s.categoryId)!, "name", locale)}</Badge>} {!s.isActive && <Badge tone="danger">—</Badge>}</span>
-              <span>{s.discountPrice ? <><s className="text-muted">{formatEGP(Number(s.price), locale)}</s> <b className="text-accent">{formatEGP(Number(s.discountPrice), locale)}</b></> : <b>{formatEGP(Number(s.price), locale)}</b>} · {s.durationMin} {t.shop.min}</span>
+              <span>{s.discountPrice ? <><s className="text-muted">{formatEGP(Number(s.price), locale)}</s> <b className="text-accent-strong">{formatEGP(Number(s.discountPrice), locale)}</b></> : <b>{formatEGP(Number(s.price), locale)}</b>} · {s.durationMin} {t.shop.min}</span>
             </summary>
             <div className="mt-4 space-y-3">
               <JsonForm url={`/api/dashboard/services/${s.id}${q}`} method="PATCH" submitLabel={t.dash.save} savedLabel={t.dash.saved} errorLabel={t.common.error} fields={fields(s)} />
