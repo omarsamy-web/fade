@@ -6,24 +6,39 @@ import { LogoutButton } from "./logout-button";
 
 export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Locale; t: Dictionary; user: SessionUser | null; switchPath?: string }) {
   const other = locale === "ar" ? "en" : "ar";
+  const isOwner = user?.role === "OWNER" || user?.role === "ADMIN";
+  const link = "rounded-lg px-2 py-1.5 text-white/85 transition hover:text-white";
+  const links = (
+    <>
+      <Link href={`/${locale}/explore`} className={link}>{t.nav.explore}</Link>
+      <Link href={`/${locale}/register?owner=1`} className={link}>{t.nav.forBarbers}</Link>
+      {isOwner && <Link href={`/${locale}/dashboard`} className={link}>{t.dash.title}</Link>}
+      {user?.role === "ADMIN" && <Link href={`/${locale}/admin`} className={link}>{t.admin.title}</Link>}
+      {user && <Link href={`/${locale}/account`} className={`${link} font-semibold !text-accent`}>{t.nav.account}</Link>}
+    </>
+  );
   return (
     <header className="sticky top-0 z-30 bg-charcoal text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href={`/${locale}`} className="text-2xl font-extrabold tracking-tight text-accent">{t.brand}</Link>
-        <nav className="flex items-center gap-3 text-sm md:gap-5">
-          <Link href={`/${locale}/explore`} className="hidden sm:inline">{t.nav.explore}</Link>
-          <Link href={`/${locale}/register?owner=1`} className="hidden md:inline">{t.nav.forBarbers}</Link>
-          <Link href={`/${other}${switchPath}`} hrefLang={other}>{t.nav.language}</Link>
+        <nav className="flex items-center gap-1 text-sm md:gap-2" aria-label={t.brand}>
+          <div className="hidden items-center gap-1 md:flex">{links}</div>
+          <Link href={`/${other}${switchPath}`} hrefLang={other} className={link}>{t.nav.language}</Link>
           {user ? (
-            <>
-              {(user.role === "OWNER" || user.role === "ADMIN") && <Link href={`/${locale}/dashboard`}>{t.dash.title}</Link>}
-              {user.role === "ADMIN" && <Link href={`/${locale}/admin`}>{t.admin.title}</Link>}
-              <Link href={`/${locale}/account`} className="font-semibold text-accent">{t.nav.account}</Link>
-              <LogoutButton label={t.nav.logout} locale={locale} />
-            </>
+            <span className="hidden md:inline"><LogoutButton label={t.nav.logout} locale={locale} /></span>
           ) : (
-            <Link href={`/${locale}/login`} className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-accent-foreground">{t.nav.signIn}</Link>
+            <Link href={`/${locale}/login`} className="rounded-lg bg-accent px-3.5 py-2 font-semibold text-accent-foreground transition hover:brightness-110">{t.nav.signIn}</Link>
           )}
+          <details className="group relative md:hidden">
+            <summary aria-label={t.nav.menu} className="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="text-xl leading-none group-open:hidden">☰</span>
+              <span aria-hidden className="hidden text-xl leading-none group-open:inline">✕</span>
+            </summary>
+            <div className="absolute end-0 top-full mt-2 flex w-56 flex-col gap-1 rounded-2xl border border-white/10 bg-charcoal p-2 shadow-card">
+              {links}
+              {user && <div className="px-2 py-1.5"><LogoutButton label={t.nav.logout} locale={locale} /></div>}
+            </div>
+          </details>
         </nav>
       </div>
     </header>

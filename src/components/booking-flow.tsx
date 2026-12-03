@@ -1,12 +1,11 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 import { api, ApiError } from "@/lib/api";
 import { formatDateTime, formatEGP } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { SlotPicker, type Slot } from "./slot-picker";
-import { Button } from "./ui/button";
+import { Button, ButtonLink } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 
@@ -68,7 +67,7 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
         <h2 className="text-2xl font-extrabold">{b.done}</h2>
         <p>{done.status === "PENDING" ? b.donePending : b.doneConfirmed}</p>
         {slot && <p className="text-muted">{formatDateTime(new Date(slot.startAt), locale)}</p>}
-        <Link href={`/${locale}/account`} className="inline-block rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground">{b.viewBookings}</Link>
+        <ButtonLink href={`/${locale}/account`} size="lg">{b.viewBookings}</ButtonLink>
       </Card>
     );
   }
@@ -76,12 +75,15 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
   const steps = [b.s1, b.s2, b.s3, b.s4, b.s5];
   return (
     <div className="space-y-5">
-      <ol className="flex gap-1" aria-label={b.title}>
+      <ol className="flex items-center gap-2" aria-label={b.title}>
         {steps.map((s, i) => (
-          <li key={s} aria-current={step === i + 1 ? "step" : undefined} className={`h-1.5 flex-1 rounded-full ${i + 1 <= step ? "bg-accent" : "bg-border"}`} title={s} />
+          <li key={s} aria-current={step === i + 1 ? "step" : undefined} className="flex flex-1 flex-col items-center gap-1 text-center">
+            <span className={`grid size-8 place-items-center rounded-full text-sm font-bold ${i + 1 < step ? "bg-success text-white" : i + 1 === step ? "bg-accent text-accent-foreground" : "bg-border text-muted"}`}>{i + 1 < step ? "✓" : i + 1}</span>
+            <span className={`hidden text-xs sm:block ${i + 1 === step ? "font-semibold" : "text-muted"}`}>{s}</span>
+          </li>
         ))}
       </ol>
-      <p className="text-sm text-muted">{b.step} {step}/5 — {steps[step - 1]}</p>
+      <p className="text-sm text-muted sm:hidden">{b.step} {step}/5 — {steps[step - 1]}</p>
 
       <Card className="space-y-4 p-5">
         {step === 1 && (
@@ -146,6 +148,12 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
         {err && <p role="alert" className="text-danger">{err}</p>}
       </Card>
 
+      {picked.length > 0 && step < 5 && (
+        <div className="sticky bottom-3 z-10 flex items-center justify-between rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-card backdrop-blur" role="status">
+          <span className="text-sm text-muted">{picked.length} · {minutes} {b.min}</span>
+          <span className="font-bold">{formatEGP(total, locale)}</span>
+        </div>
+      )}
       <div className="flex justify-between gap-3">
         <Button variant="ghost" disabled={step === 1} onClick={() => { setErr(null); setStep(step - 1); }}>{b.back}</Button>
         {step < 5 ? (
@@ -156,7 +164,7 @@ export function BookingFlow({ business, services, barbers, user, locale, t, maxA
         ) : user ? (
           <Button onClick={confirm} loading={busy}>{b.confirm}</Button>
         ) : (
-          <Link href={`/${locale}/login?next=/${locale}/b/${business.slug}/book`} className="inline-flex h-11 items-center rounded-xl bg-accent px-5 font-semibold text-accent-foreground">{b.signIn}</Link>
+          <ButtonLink href={`/${locale}/login?next=/${locale}/b/${business.slug}/book`}>{b.signIn}</ButtonLink>
         )}
       </div>
     </div>

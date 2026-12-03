@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { Cairo } from "next/font/google";
 import "../globals.css";
+
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"], variable: "--font-cairo", display: "swap" });
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }));
 
@@ -21,7 +24,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={dirOf(locale)}>
+    <html lang={locale} dir={dirOf(locale)} className={cairo.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

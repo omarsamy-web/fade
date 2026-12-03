@@ -18,7 +18,7 @@ export default async function LoginPage({ params, searchParams }: { params: Prom
         <Card className="space-y-5 p-6">
           <h1 className="text-2xl font-extrabold">{t.auth.loginTitle}</h1>
           <AuthForm mode="login" locale={locale} t={t.auth} next={next} />
-          <p className="text-sm text-muted">{t.auth.noAccount} <Link className="font-semibold text-accent" href={`/${locale}/register`}>{t.nav.register}</Link></p>
+          <p className="text-sm text-muted">{t.auth.noAccount} <Link className="font-semibold text-accent-strong" href={`/${locale}/register`}>{t.nav.register}</Link></p>
         </Card>
       </main>
       <SiteFooter t={t} />

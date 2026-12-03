@@ -14,6 +14,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -50,17 +51,17 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
     <>
       <SiteHeader locale={locale} t={t} user={user} switchPath={`/b/${b.slug}`} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 pb-28 sm:pb-6">
         <Cover b={b} locale={locale} className="h-56 rounded-3xl md:h-80" />
         <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold">{name}</h1>
+            <h1 className="text-2xl font-extrabold md:text-3xl">{name}</h1>
             {loc_ && <p className="text-muted">{loc_.address} · {loc(loc_.area, "name", locale)}</p>}
             <p className="mt-1">{b.ratingCount > 0 ? `★ ${Number(b.ratingAvg).toFixed(1)} (${b.ratingCount} ${t.home.reviewsCount})` : t.home.noReviews}</p>
           </div>
           <div className="flex items-center gap-2">
             <FavoriteButton businessId={b.id} initial={isFav} loggedIn={!!user} locale={locale} labels={{ add: t.shop.favorite, remove: t.shop.unfavorite }} />
-            <Link href={`/${locale}/b/${b.slug}/book`} className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground">{t.shop.book}</Link>
+            <ButtonLink href={`/${locale}/b/${b.slug}/book`} className="hidden sm:inline-flex">{t.shop.book}</ButtonLink>
           </div>
         </div>
 
@@ -77,8 +78,8 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
                       <p className="text-sm text-muted">{s.durationMin} {t.shop.min}</p>
                     </div>
                     <div className="flex items-center gap-3 text-end">
-                      <Link href={`/${locale}/b/${b.slug}/book?service=${s.id}`} className="rounded-lg border border-border px-3 py-1 text-sm font-semibold hover:border-accent">{t.shop.book}</Link>
-                      {s.discountPrice ? (<><span className="text-sm text-muted line-through">{formatEGP(Number(s.price), locale)}</span> <span className="font-bold text-accent">{formatEGP(Number(s.discountPrice), locale)}</span></>) : <span className="font-bold">{formatEGP(Number(s.price), locale)}</span>}
+                      <Link href={`/${locale}/b/${b.slug}/book?service=${s.id}`} className="inline-flex h-10 items-center rounded-xl border border-border px-3.5 text-sm font-semibold transition hover:border-accent">{t.shop.book}</Link>
+                      {s.discountPrice ? (<><span className="text-sm text-muted line-through">{formatEGP(Number(s.price), locale)}</span> <span className="font-bold text-accent-strong">{formatEGP(Number(s.discountPrice), locale)}</span></>) : <span className="font-bold">{formatEGP(Number(s.price), locale)}</span>}
                     </div>
                   </li>
                 ))}
@@ -89,7 +90,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
               <ul className="grid gap-3 sm:grid-cols-2">
                 {b.barbers.map((br) => (
                   <li key={br.id} className="flex items-center gap-3">
-                    <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent/20 font-bold text-accent">{loc(br, "name", locale).slice(0, 1)}</span>
+                    <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent/20 font-bold text-accent-strong">{loc(br, "name", locale).slice(0, 1)}</span>
                     <div><p className="font-semibold">{loc(br, "name", locale)}</p>{loc(br, "bio", locale) && <p className="text-sm text-muted">{loc(br, "bio", locale)}</p>}</div>
                   </li>
                 ))}
@@ -129,20 +130,23 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
             <Card className="p-5">
               <h2 className="mb-3 font-bold">{t.shop.location}</h2>
               {mapQuery ? (
-                <a className="font-semibold text-accent underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>{t.shop.openMap}</a>
+                <a className="font-semibold text-accent-strong underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>{t.shop.openMap}</a>
               ) : null}
               <p className="mt-1 text-sm text-muted">{loc_?.address}</p>
             </Card>
             <Card className="p-5">
               <h2 className="mb-3 font-bold">{t.shop.contact}</h2>
               <div className="flex flex-wrap gap-2">
-                <a className="rounded-xl border border-border px-4 py-2" href={`tel:${b.phone}`} dir="ltr">{t.shop.call}</a>
-                {b.whatsapp && <a className="rounded-xl border border-border px-4 py-2" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${b.whatsapp.replace("+", "")}`}>{t.shop.whatsapp}</a>}
+                <a className="inline-flex h-10 items-center rounded-xl border border-border px-4 font-semibold hover:border-accent" href={`tel:${b.phone}`} dir="ltr">{t.shop.call}</a>
+                {b.whatsapp && <a className="inline-flex h-10 items-center rounded-xl border border-border px-4 font-semibold hover:border-accent" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${b.whatsapp.replace("+", "")}`}>{t.shop.whatsapp}</a>}
               </div>
             </Card>
           </aside>
         </div>
       </main>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 p-3 backdrop-blur sm:hidden">
+        <ButtonLink href={`/${locale}/b/${b.slug}/book`} size="lg" className="w-full">{t.shop.book}</ButtonLink>
+      </div>
       <SiteFooter t={t} />
     </>
   );
