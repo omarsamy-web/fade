@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loc } from "@/i18n/loc";
 import { db } from "@/server/db";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { PAGE_SIZE, parseSearch, searchBusinesses } from "@/server/services/search";
 import { BusinessCard } from "@/components/business-card";
 import { LocateButton } from "@/components/locate-button";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 
 export default async function ExplorePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const raw = await searchParams;
   const p = parseSearch(raw);
   const [{ items, total }, cities, areas, categories] = await Promise.all([

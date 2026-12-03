@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { loc } from "@/i18n/loc";
 import { db } from "@/server/db";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { getBusinessBySlug } from "@/server/services/catalog";
 import { getPaymentProvider } from "@/server/providers/payments";
 import { BookingFlow } from "@/components/booking-flow";
@@ -11,7 +11,7 @@ export const metadata = { title: "Book", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function BookPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ service?: string }> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const { slug } = await params;
   const { service } = await searchParams;
   const b = await getBusinessBySlug(slug);
