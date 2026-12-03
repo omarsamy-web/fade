@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loc } from "@/i18n/loc";
 import { formatEGP } from "@/lib/format";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { getHomeData } from "@/server/services/catalog";
 import { BusinessCard } from "@/components/business-card";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 export const dynamic = "force-dynamic";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const { featured, topRated, areas, categories, offers, reviews } = await getHomeData();
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="mx-auto mt-12 max-w-6xl px-4 md:mt-16">

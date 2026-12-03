@@ -7,7 +7,7 @@ import { loc } from "@/i18n/loc";
 import { formatEGP } from "@/lib/format";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { getBusinessBySlug } from "@/server/services/catalog";
 import { Cover } from "@/components/business-card";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const fmtMin = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 export default async function ShopPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const { slug } = await params;
   const b = await getBusinessBySlug(slug);
   if (!b) notFound();

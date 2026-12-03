@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { pageContext } from "@/server/page-helpers";
+import { homePath } from "@/server/roles";
+import { customerPageContext } from "@/server/page-helpers";
 import { AuthForm } from "@/components/auth-forms";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Card } from "@/components/ui/card";
@@ -8,9 +9,9 @@ import { Card } from "@/components/ui/card";
 export const metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string }> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   const { next } = await searchParams;
-  if (user) redirect(`/${locale}/account`);
+  if (user) redirect(homePath(user.role, locale));
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} switchPath="/login" />

@@ -6,21 +6,26 @@ import { LogoutButton } from "./logout-button";
 
 export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Locale; t: Dictionary; user: SessionUser | null; switchPath?: string }) {
   const other = locale === "ar" ? "en" : "ar";
-  const isOwner = user?.role === "OWNER" || user?.role === "ADMIN";
+  const staff = user?.role === "OWNER" || user?.role === "ADMIN";
   const link = "rounded-lg px-2 py-1.5 text-white/85 transition hover:text-white";
   const links = (
     <>
-      <Link href={`/${locale}/explore`} className={link}>{t.nav.explore}</Link>
-      <Link href={`/${locale}/register?owner=1`} className={link}>{t.nav.forBarbers}</Link>
-      {isOwner && <Link href={`/${locale}/dashboard`} className={link}>{t.dash.title}</Link>}
-      {user?.role === "ADMIN" && <Link href={`/${locale}/admin`} className={link}>{t.admin.title}</Link>}
-      {user && <Link href={`/${locale}/account`} className={`${link} font-semibold !text-accent`}>{t.nav.account}</Link>}
+      {/* Owners and admins only ever see their own portal; customers and guests see the public site. */}
+      {staff ? (
+        <span className={`${link} font-semibold !text-accent`}>{user?.role === "ADMIN" ? t.admin.adminPortal : t.admin.ownerPortal}</span>
+      ) : (
+        <>
+          <Link href={`/${locale}/explore`} className={link}>{t.nav.explore}</Link>
+          {!user && <Link href={`/${locale}/register?owner=1`} className={link}>{t.nav.forBarbers}</Link>}
+          {user && <Link href={`/${locale}/account`} className={`${link} font-semibold !text-accent`}>{t.nav.account}</Link>}
+        </>
+      )}
     </>
   );
   return (
     <header className="sticky top-0 z-30 bg-charcoal text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href={`/${locale}`} className="text-2xl font-extrabold tracking-tight text-accent">{t.brand}</Link>
+        <Link href={user?.role === "ADMIN" ? `/${locale}/admin` : user?.role === "OWNER" ? `/${locale}/dashboard` : `/${locale}`} className="text-2xl font-extrabold tracking-tight text-accent">{t.brand}</Link>
         <nav className="flex items-center gap-1 text-sm md:gap-2" aria-label={t.brand}>
           <div className="hidden items-center gap-1 md:flex">{links}</div>
           <Link href={`/${other}${switchPath}`} hrefLang={other} className={link}>{t.nav.language}</Link>

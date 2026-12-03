@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Tabs } from "@/components/ui/tabs";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -13,6 +14,7 @@ export function DashShell({ locale, t, user, active, q = "", businessName, child
     <>
       <SiteHeader locale={locale} t={t} user={user} switchPath={`/dashboard${active === "overview" ? "" : "/" + active}`} />
       <div className="mx-auto max-w-6xl px-4 py-6">
+        {user.role === "ADMIN" && <Link href={`/${locale}/admin/businesses?v=ALL`} className="mb-2 inline-block text-sm font-semibold text-accent-strong">← {t.admin.backToAdmin}</Link>}
         <h1 className="text-2xl font-extrabold md:text-3xl">{t.dash.title}{businessName ? <span className="text-muted"> · {businessName}</span> : null}</h1>
         <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
           <Tabs sidebar active={active} label={t.dash.title} className="lg:self-start" items={tabs.map((k) => ({ key: k, href: `/${locale}/dashboard${k === "overview" ? "" : "/" + k}${q}`, label: t.dash[k] }))} />

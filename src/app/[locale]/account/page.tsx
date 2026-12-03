@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loc } from "@/i18n/loc";
 import { formatDateTime, formatEGP } from "@/lib/format";
-import { pageContext } from "@/server/page-helpers";
+import { customerPageContext } from "@/server/page-helpers";
 import { getAccountData } from "@/server/services/account";
 import { BusinessCard } from "@/components/business-card";
 import { ReviewForm } from "@/components/review-form";
@@ -17,7 +17,7 @@ export const metadata = { title: "My account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale, t, user } = await pageContext(params);
+  const { locale, t, user } = await customerPageContext(params);
   if (!user) redirect(`/${locale}/login?next=/${locale}/account`);
   const d = await getAccountData(user.id);
   const list = (rows: typeof d.upcoming, empty: string, manage = false, reviewable = false) =>
