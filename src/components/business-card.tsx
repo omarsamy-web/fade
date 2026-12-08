@@ -23,7 +23,7 @@ export function Cover({ b, locale, className = "h-40" }: { b: Pick<B, "nameAr" |
   }
   const hue = [...b.slug].reduce((a, c) => a + c.charCodeAt(0), 0) % 40 + 15;
   return (
-    <div aria-hidden className={`flex w-full items-center justify-center text-5xl font-black text-white/80 ${className}`} style={{ background: `linear-gradient(135deg, hsl(${hue} 80% 45%), #1c1c1f)` }}>
+    <div aria-hidden className={`flex w-full items-center justify-center text-5xl font-black text-white/80 ${className}`} style={{ background: `linear-gradient(135deg, hsl(${hue} 35% 38%), #1f1f1f)` }}>
       {loc(b, "name", locale).slice(0, 1)}
     </div>
   );
@@ -43,7 +43,7 @@ export function BusinessCard({ b, locale, t }: { b: B; locale: Locale; t: Dictio
           {b.nextAvailableAt && <p className="text-xs font-semibold text-success">{t.explore.nextSlot}: {formatDateTime(b.nextAvailableAt, locale)}</p>}
           <div className="flex items-center justify-between text-sm">
             <span>{b.ratingCount > 0 ? `★ ${rating.toFixed(1)} (${b.ratingCount})` : "—"}{b.distanceKm != null && ` · ${b.distanceKm < 10 ? b.distanceKm.toFixed(1) : Math.round(b.distanceKm)} km`}</span>
-            {price !== null && <span className="font-semibold text-accent">{t.home.from} {formatEGP(price, locale)}</span>}
+            {price !== null && <span className="font-semibold text-accent-strong">{t.home.from} {formatEGP(price, locale)}</span>}
           </div>
         </div>
       </Card>

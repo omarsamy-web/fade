@@ -1,6 +1,6 @@
 {
-  "brand": "fade",
-  "tagline": "Book the best barber near you in Egypt in seconds",
+  "brand": "Fade",
+  "tagline": "Book • Cut • Look Great",
   "nav": {
     "explore": "Explore",
     "forBarbers": "For barbers",
@@ -8,10 +8,15 @@
     "language": "العربية",
     "account": "My account",
     "logout": "Sign out",
-    "register": "Sign up"
+    "register": "Sign up",
+    "home": "Home",
+    "bookings": "Bookings",
+    "favorites": "Favorites",
+    "profile": "Profile",
+    "menu": "Menu"
   },
   "hero": {
-    "title": "A fresh cut, anywhere in Egypt",
+    "title": "Your Next Cut Awaits.",
     "subtitle": "Compare prices, see real availability and book the top barbers.",
     "search": "Search"
   },
@@ -39,7 +44,7 @@
     "popularServices": "Popular services",
     "nearby": "Near you",
     "offers": "Special offers",
-    "how": "How fade works",
+    "how": "How Fade works",
     "how1": "Search",
     "how1d": "Pick an area and service, compare prices.",
     "how2": "Choose a time",
@@ -48,7 +53,7 @@
     "how3d": "Confirm and pay cash at the shop.",
     "reviews": "Customer reviews",
     "joinTitle": "Own a shop or work as an independent barber?",
-    "joinBody": "Join fade to take online bookings and manage your schedule.",
+    "joinBody": "Join Fade to take online bookings and manage your schedule.",
     "join": "Join as a barber",
     "noReviews": "No reviews yet",
     "noOffers": "No offers right now",
@@ -374,6 +379,11 @@
     "entity": "Entity",
     "prev": "Previous",
     "next": "Next",
+    "all": "All",
+    "openDashboard": "Open dashboard",
+    "backToAdmin": "Back to admin",
+    "ownerPortal": "Business owner portal",
+    "adminPortal": "Admin portal",
     "registerBusiness": "Register your business",
     "registerIntro": "Submit your business details; our team reviews them before it appears to customers.",
     "pendingNotice": "Your business is under review and stays hidden from customers until approved.",
@@ -408,5 +418,14 @@
     "account": "My bookings",
     "fawryTitle": "Pay with Fawry",
     "fawryNote": "Give this reference number at any Fawry outlet or in the Fawry app within 15 minutes to confirm your booking."
+  },
+  "values": {
+    "title": "Why Fade",
+    "easy": "Easy Booking",
+    "easyD": "Pick a time and book in seconds.",
+    "trusted": "Trusted Barbers",
+    "trustedD": "Real reviews from real customers.",
+    "fast": "Fast & Convenient",
+    "fastD": "Skip the wait, walk in on time."
   }
 }

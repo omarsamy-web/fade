@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { controlClass } from "./ui/control";
 
 export type Slot = { startAt: string; barberIds: string[] };
 type Labels = { date: string; noSlots: string; loading: string; error: string };
@@ -31,7 +32,7 @@ export function SlotPicker({ slug, serviceIds, barberId, locale, maxAdvanceDays,
   return (
     <div className="space-y-4">
       <label className="block text-sm font-medium">{labels.date}
-        <input type="date" value={date} min={today} max={addDays(today, maxAdvanceDays)} onChange={(e) => e.target.value && setDate(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-surface px-3" />
+        <input type="date" value={date} min={today} max={addDays(today, maxAdvanceDays)} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${controlClass} mt-1`} />
       </label>
       {err ? <p role="alert" className="text-danger">{labels.error}</p> : slots === null ? <p className="text-muted" role="status">{labels.loading}</p> : slots.length === 0 ? <p className="text-muted">{labels.noSlots}</p> : (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
