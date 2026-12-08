@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "./ui/button";
+import { selectClass, textareaClass } from "@/components/ui/control";
 
 export function ReviewForm({ appointmentId, t }: { appointmentId: string; t: Dictionary }) {
   const router = useRouter();
@@ -24,8 +25,8 @@ export function ReviewForm({ appointmentId, t }: { appointmentId: string; t: Dic
   return (
     <form onSubmit={submit} className="mt-2 w-full space-y-2">
       <label className="block text-sm font-medium">{t.community.rating}
-        <select name="rating" defaultValue="5" className="ms-2 h-10 rounded-lg border border-border bg-surface px-2">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}</select></label>
-      <textarea name="comment" maxLength={1000} placeholder={t.community.comment} className="w-full rounded-xl border border-border bg-surface p-3" rows={2} />
+        <select name="rating" defaultValue="5" className={`${selectClass} mt-1 sm:w-40`}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}</select></label>
+      <textarea name="comment" maxLength={1000} placeholder={t.community.comment} className={textareaClass} rows={2} />
       <div className="flex items-center gap-3"><Button type="submit" size="sm" loading={busy}>{t.community.submit}</Button>{msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-success" : "text-danger"}>{msg.text}</p>}</div>
     </form>
   );

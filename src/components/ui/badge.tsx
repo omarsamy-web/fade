@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "react";
 
 const tones = {
   neutral: "bg-border/70 text-foreground",
-  accent: "bg-accent/15 text-accent",
+  accent: "bg-accent/15 text-accent-strong",
   success: "bg-success/15 text-success",
   danger: "bg-danger/15 text-danger",
 } as const;

@@ -9,6 +9,7 @@
   --border: #2e2c29;
   --accent: #d4af7c;       /* Gold Beige */
   --accent-foreground: #0b0b0b;
+  --accent-strong: #d4af7c;
   --charcoal: #1f1f1f;
   --danger: #e5645a;
   --success: #4cc38a;
@@ -22,13 +23,24 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
   --color-charcoal: var(--charcoal);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --font-sans: var(--font-jakarta), var(--font-cairo), "Plus Jakarta Sans", "Cairo", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, Tahoma, sans-serif;
   --radius-card: 1rem;
+  --radius-control: 0.75rem;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
+
+/* Sticky footer: content grows, footer sits at the bottom on short pages. */
+body { display: flex; flex-direction: column; }
+body > main, body > div:not([data-nextjs-toast]) { flex: 1 0 auto; width: 100%; }
+
+/* Arabic needs more generous line-height and slightly lighter display weights. */
+html[lang="ar"] body { line-height: 1.7; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { line-height: 1.4; }
+html[lang="ar"] .font-black, html[lang="ar"] .font-extrabold { font-weight: 700; }
 
 body {
   background: var(--background);
@@ -42,3 +54,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Custom select chevron that sits at the inline-end in both LTR and RTL. */
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b6b73'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  background-position: right 0.75rem center;
+}
+[dir="rtl"] .select-chevron { background-position: left 0.75rem center; }

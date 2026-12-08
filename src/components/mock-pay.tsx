@@ -13,7 +13,7 @@ export function MockPay({ reference, amount, locale, labels }: { reference: stri
     try { await api(`/api/payments/mock/${reference}`, "POST", { status }); setState(status); } catch { setState("error"); } finally { setBusy(false); }
   }
   if (state === "PAID" || state === "FAILED")
-    return (<div className="space-y-3 text-center"><p className="text-lg font-bold">{state === "PAID" ? labels.paid : labels.failed}</p><Link className="font-semibold text-accent underline" href={`/${locale}/account`}>{labels.account}</Link></div>);
+    return (<div className="space-y-3 text-center"><p className="text-lg font-bold">{state === "PAID" ? labels.paid : labels.failed}</p><Link className="font-semibold text-accent-strong underline" href={`/${locale}/account`}>{labels.account}</Link></div>);
   return (
     <div className="space-y-3 text-center">
       <p className="text-3xl font-extrabold" dir="ltr">{amount}</p>

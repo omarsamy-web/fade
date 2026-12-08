@@ -10,9 +10,14 @@ import { ActionButton, JsonForm } from "@/components/dash/forms";
 import { DashShell } from "@/components/dash/shell";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { selectClass } from "@/components/ui/control";
+import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Appointments", robots: { index: false } };
 export const dynamic = "force-dynamic";
+const CHIP = "inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold transition";
 const STATUSES: AppointmentStatus[] = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
 
 export default async function AppointmentsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ businessId?: string; date?: string; view?: string; barber?: string; status?: string }> }) {
@@ -57,11 +62,11 @@ export default async function AppointmentsPage({ params, searchParams }: { param
   );
   const nav = (
     <div className="flex flex-wrap items-center gap-2">
-      {(["day", "week", "month"] as const).map((v) => <Link key={v} href={link({ view: v })} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${view === v ? "bg-accent text-accent-foreground" : "bg-border/60"}`}>{t.dash[v]}</Link>)}
-      <Link href={link({ date: addDays(date, -step) })} className="rounded-lg bg-border/60 px-3 py-1.5" aria-label="prev">‹</Link>
+      {(["day", "week", "month"] as const).map((v) => <Link key={v} href={link({ view: v })} className={`${CHIP} ${view === v ? "bg-accent text-accent-foreground" : "bg-border/60 hover:bg-border"}`}>{t.dash[v]}</Link>)}
+      <Link href={link({ date: addDays(date, -step) })} className={`${CHIP} bg-border/60 hover:bg-border`} aria-label="prev">‹</Link>
       <span className="font-semibold" dir="ltr">{startDate}{view !== "day" ? ` → ${addDays(endDate, -1)}` : ""}</span>
-      <Link href={link({ date: addDays(date, step) })} className="rounded-lg bg-border/60 px-3 py-1.5" aria-label="next">›</Link>
-      <Link href={link({ date: today })} className="rounded-lg bg-border/60 px-3 py-1.5 text-sm">{today}</Link>
+      <Link href={link({ date: addDays(date, step) })} className={`${CHIP} bg-border/60 hover:bg-border`} aria-label="next">›</Link>
+      <Link href={link({ date: today })} className={`${CHIP} bg-border/60 hover:bg-border`}>{today}</Link>
     </div>
   );
   const days = [...Array(Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86400000))].map((_, i) => addDays(startDate, i));
@@ -71,9 +76,9 @@ export default async function AppointmentsPage({ params, searchParams }: { param
       <form className="flex flex-wrap gap-2" method="get">
         <input type="hidden" name="date" value={date} /><input type="hidden" name="view" value={view} />
         {sp.businessId && <input type="hidden" name="businessId" value={sp.businessId} />}
-        <select name="barber" defaultValue={sp.barber ?? ""} className="h-10 rounded-lg border border-border bg-surface px-2"><option value="">{t.dash.allBarbers}</option>{barbers.map((b) => <option key={b.id} value={b.id}>{loc(b, "name", locale)}</option>)}</select>
-        <select name="status" defaultValue={sp.status ?? ""} className="h-10 rounded-lg border border-border bg-surface px-2"><option value="">{t.dash.allStatuses}</option>{STATUSES.map((s) => <option key={s} value={s}>{t.book.status[s]}</option>)}</select>
-        <button className="h-10 rounded-lg bg-charcoal px-4 text-white">OK</button>
+        <select name="barber" defaultValue={sp.barber ?? ""} className={cn(selectClass, "w-auto")}><option value="">{t.dash.allBarbers}</option>{barbers.map((b) => <option key={b.id} value={b.id}>{loc(b, "name", locale)}</option>)}</select>
+        <select name="status" defaultValue={sp.status ?? ""} className={cn(selectClass, "w-auto")}><option value="">{t.dash.allStatuses}</option>{STATUSES.map((s) => <option key={s} value={s}>{t.book.status[s]}</option>)}</select>
+        <button className={buttonClass("secondary", "sm")}>OK</button>
       </form>
 
       {view === "month" ? (
@@ -88,7 +93,7 @@ export default async function AppointmentsPage({ params, searchParams }: { param
             <ul className="mt-2 space-y-1 text-sm">{(byDay.get(d) ?? []).map((a) => <li key={a.id}><Badge tone={a.status === "CANCELLED" ? "danger" : "accent"}>{new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }).format(a.startAt)}</Badge> {a.customerName}</li>)}</ul></Card>))}
         </div>
       ) : (
-        <Card className="p-4">{appts.length ? <ul className="divide-y divide-border">{appts.map(row)}</ul> : <p className="text-muted">{t.common.empty}</p>}</Card>
+        <Card className="p-4">{appts.length ? <ul className="divide-y divide-border">{appts.map(row)}</ul> : <EmptyState title={t.common.empty} />}</Card>
       )}
 
       <Card className="p-5">

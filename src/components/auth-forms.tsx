@@ -11,8 +11,15 @@ const errorKey = (code: string, t: Dictionary["auth"]): string => {
   return map[code] ?? code;
 };
 
-function safeNext(next: string | undefined, locale: string) {
-  return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : `/${locale}/account`;
+const HOME: Record<string, string> = { ADMIN: "admin", OWNER: "dashboard" };
+
+/** Honour ?next= only inside the user's own portal; otherwise land on the role's home. */
+function destination(next: string | undefined, locale: string, role?: string) {
+  const home = `/${locale}/${HOME[role ?? ""] ?? "account"}`;
+  if (!next || !next.startsWith(`/${locale}/`) || next.startsWith("//")) return home;
+  const portal = next.split("/")[2] ?? "";
+  const mine = role === "ADMIN" ? portal === "admin" : role === "OWNER" ? portal === "dashboard" : portal !== "admin" && portal !== "dashboard";
+  return mine ? next : home;
 }
 
 export function AuthForm({ mode, locale, t, next, owner }: { mode: "login" | "register"; locale: string; t: Dictionary["auth"]; next?: string; owner?: boolean }) {
@@ -23,12 +30,12 @@ export function AuthForm({ mode, locale, t, next, owner }: { mode: "login" | "re
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(fn: () => Promise<unknown>, done?: () => void) {
+  async function run(fn: () => Promise<{ user?: { role?: string } } | unknown>, done?: () => void) {
     setBusy(true); setErr(null); setInfo(null);
     try {
-      await fn();
+      const res = (await fn()) as { user?: { role?: string } } | undefined;
       if (done) done();
-      else { router.push(safeNext(next, locale)); router.refresh(); }
+      else { router.push(destination(next, locale, res?.user?.role)); router.refresh(); }
     }
     catch (e) { setErr(errorKey((e as Error).message, t)); }
     finally { setBusy(false); }
@@ -72,7 +79,7 @@ export function AuthForm({ mode, locale, t, next, owner }: { mode: "login" | "re
       )}
       {info && <p role="status" className="text-sm text-success">{info}</p>}
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}
-      <button type="button" className="text-sm text-accent underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setErr(null); setOtpSent(false); }}>
+      <button type="button" className="text-sm text-accent-strong underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setErr(null); setOtpSent(false); }}>
         {method === "email" ? t.usePhone : t.useEmail}
       </button>
     </div>
