@@ -25,8 +25,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main>
-        <section className="bg-charcoal px-4 pb-14 pt-12 text-white md:pb-20 md:pt-20">
+        <section className="bg-gradient-to-b from-charcoal to-background px-4 pb-14 pt-12 text-white md:pb-20 md:pt-20">
           <div className="mx-auto max-w-6xl">
+            <p dir="ltr" className="mb-4 text-xs tracking-[0.3em] text-accent uppercase">{t.tagline}</p>
             <h1 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-4xl md:text-6xl">{t.hero.title}</h1>
             <p className="mt-4 max-w-xl text-lg text-white/70">{t.hero.subtitle}</p>
             <form action={`/${locale}/explore`} className="mt-8 grid gap-3 rounded-2xl bg-surface p-3 text-foreground shadow-card md:grid-cols-[1fr_1fr_1fr_auto]">
@@ -44,6 +45,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Button size="lg" className="h-12">{t.hero.search}</Button>
             </form>
           </div>
+        </section>
+
+        <section className="mx-auto mt-10 grid max-w-6xl gap-4 px-4 sm:grid-cols-3" aria-label={t.values.title}>
+          {([[t.values.easy, t.values.easyD, "M8 2v4M16 2v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"], [t.values.trusted, t.values.trustedD, "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6l8-3Zm-3.500 9 2.500 2.500L16 9.500"], [t.values.fast, t.values.fastD, "M13 2 4 14h7l-1 8 9-12h-7l1-8Z"]] as const).map(([h, d, icon]) => (
+            <Card key={h} className="flex items-start gap-4 p-5">
+              <svg viewBox="0 0 24 24" className="size-8 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
+              <div><h3 className="font-bold">{h}</h3><p className="text-sm text-muted">{d}</p></div>
+            </Card>
+          ))}
         </section>
 
         <Section title={t.home.featured}>
