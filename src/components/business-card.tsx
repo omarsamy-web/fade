@@ -23,7 +23,7 @@ export function Cover({ b, locale, className = "h-40" }: { b: Pick<B, "nameAr" |
   }
   const hue = [...b.slug].reduce((a, c) => a + c.charCodeAt(0), 0) % 40 + 15;
   return (
-    <div aria-hidden className={`flex w-full items-center justify-center text-5xl font-black text-white/80 ${className}`} style={{ background: `linear-gradient(135deg, hsl(${hue} 80% 45%), #1c1c1f)` }}>
+    <div aria-hidden className={`flex w-full items-center justify-center text-5xl font-black text-white/80 ${className}`} style={{ background: `linear-gradient(135deg, hsl(${hue} 35% 38%), #1f1f1f)` }}>
       {loc(b, "name", locale).slice(0, 1)}
     </div>
   );

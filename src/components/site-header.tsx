@@ -2,14 +2,15 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { SessionUser } from "@/server/auth/session";
+import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
 
 export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Locale; t: Dictionary; user: SessionUser | null; switchPath?: string }) {
   const other = locale === "ar" ? "en" : "ar";
   return (
-    <header className="sticky top-0 z-30 bg-charcoal text-white">
+    <header className="sticky top-0 z-30 bg-background/90 text-foreground backdrop-blur border-b border-border">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href={`/${locale}`} className="text-2xl font-extrabold tracking-tight text-accent">{t.brand}</Link>
+        <Link href={`/${locale}`} aria-label={t.brand}><Logo name={t.brand} /></Link>
         <nav className="flex items-center gap-3 text-sm md:gap-5">
           <Link href={`/${locale}/explore`} className="hidden sm:inline">{t.nav.explore}</Link>
           <Link href={`/${locale}/register?owner=1`} className="hidden md:inline">{t.nav.forBarbers}</Link>
@@ -33,7 +34,7 @@ export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Local
 export function SiteFooter({ t }: { t: Dictionary }) {
   return (
     <footer className="mt-20 bg-charcoal px-4 py-8 text-center text-sm text-white/60">
-      © {new Date().getFullYear()} {t.brand} · {t.tagline}
+      © {new Date().getFullYear()} {t.brand} · <span dir="ltr">{t.tagline}</span>
     </footer>
   );
 }

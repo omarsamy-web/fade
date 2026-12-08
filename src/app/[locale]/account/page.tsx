@@ -41,13 +41,13 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
       <SiteHeader locale={locale} t={t} user={user} switchPath="/account" />
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
         <h1 className="text-3xl font-extrabold">{t.account.title}</h1>
-        <Card className="p-5">
+        <Card id="profile" className="scroll-mt-20 p-5">
           <h2 className="mb-3 font-bold">{t.account.profile}</h2>
           <ProfileForm initial={{ name: user.name, savedPhone: d.profile?.savedPhone ?? user.phone ?? "" }} labels={{ name: t.auth.name, phone: t.auth.phone, save: t.account.save, saved: t.account.saved, invalidPhone: t.auth.invalidPhone, error: t.common.error }} />
         </Card>
-        <Card className="p-5"><h2 className="mb-3 font-bold">{t.account.upcoming}</h2>{list(d.upcoming, t.account.noUpcoming, true)}</Card>
+        <Card id="bookings" className="scroll-mt-20 p-5"><h2 className="mb-3 font-bold">{t.account.upcoming}</h2>{list(d.upcoming, t.account.noUpcoming, true)}</Card>
         <Card className="p-5"><h2 className="mb-3 font-bold">{t.account.history}</h2>{list(d.history, t.account.noHistory, false, true)}</Card>
-        <section>
+        <section id="favorites" className="scroll-mt-20">
           <h2 className="mb-3 font-bold">{t.account.favorites}</h2>
           {d.favorites.length ? <div className="grid gap-5 sm:grid-cols-2">{d.favorites.map((f) => <BusinessCard key={f.businessId} b={f.business} locale={locale} t={t} />)}</div> : <p className="text-muted">{t.account.noFavorites}</p>}
         </section>

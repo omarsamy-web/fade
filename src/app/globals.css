@@ -1,25 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --foreground: #1c1c1f;
-  --surface: #ffffff;
-  --muted: #6b6b73;
-  --border: #e8e2d8;
-  --accent: #e8870e;
-  --accent-foreground: #1c1c1f;
-  --charcoal: #1c1c1f;
-  --danger: #c0392b;
-  --success: #1e8e5a;
-}
-
-.dark {
-  --background: #131315;
-  --foreground: #f3efe8;
-  --surface: #1e1e22;
-  --muted: #a1a1aa;
-  --border: #2e2e34;
-  --accent: #f0a030;
+  color-scheme: dark;
+  --background: #0b0b0b;   /* Jet Black */
+  --foreground: #f8f8f8;   /* Cream */
+  --surface: #1f1f1f;      /* Charcoal */
+  --muted: #a8a49c;
+  --border: #2e2c29;
+  --accent: #d4af7c;       /* Gold Beige */
+  --accent-foreground: #0b0b0b;
+  --charcoal: #1f1f1f;
+  --danger: #e5645a;
+  --success: #4cc38a;
 }
 
 @theme inline {
@@ -33,9 +25,9 @@
   --color-charcoal: var(--charcoal);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --font-sans: "Cairo", "Segoe UI", "Noto Sans Arabic", system-ui, -apple-system, Tahoma, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-cairo), "Plus Jakarta Sans", "Cairo", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, Tahoma, sans-serif;
   --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
 body {
