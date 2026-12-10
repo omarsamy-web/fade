@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { dashCtx } from "@/server/dash";
 import { route } from "@/server/http";
 import { servicePatchSchema } from "@/server/schemas";
@@ -12,4 +13,3 @@ export const DELETE = route<undefined, P>({}, async (_i, req, { id }) => {
   const { user, business } = await dashCtx(req);
   return deleteService(business.id, id, user.id);
 });
-import type { z } from "zod";

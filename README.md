@@ -59,4 +59,9 @@ Limits: verification has no document upload yet (status and notes only); coupons
 ## Testing, security and deployment (phases 9–10)
 `npm test` (unit + integration against PostgreSQL, 102 tests), `npm run e2e` (Playwright against a production build and a seeded database). See `docs/SECURITY.md`, `docs/DEPLOYMENT.md` (Docker Compose, proxy, backups, runbook) and `docs/ENVIRONMENT.md`.
 
+## Mobile app API
+The Flutter app (`../fade_app`) uses the same `/api/*` with `Authorization: Bearer` sessions (`x-client: mobile` makes login/register/OTP return the token), read endpoints (`/api/catalog/*`, `GET /api/businesses`, `/api/businesses/{slug}`, `/api/account`, `/api/dashboard/*`, `/api/admin/*`) and push registration: `POST /api/account/devices {token, platform}` / `DELETE /api/account/devices {token}`. Device tokens are bound to the session that registered them, so logout, suspension and password reset stop pushes. Every in-app notification is also pushed (`PUSH_PROVIDER`, see `docs/ENVIRONMENT.md`). Smoke test: `node scripts/mobile-api-smoke.mjs http://localhost:3000` against a seeded dev server.
+
+Also for mobile: `POST /api/account/delete` (store-required account deletion: personal data wiped, bookings cancelled, financial records kept anonymised), `GET /api/app-config` (force update), `POST /api/notifications/reminders` (cron), and `GET /api/payments/return` (hands phones back to the app via `fade://app/bookings` after online payment).
+
 Not yet implemented: Google login, email delivery.

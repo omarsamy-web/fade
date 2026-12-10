@@ -35,4 +35,4 @@ async function handle(req: Request, ctx: { params: Promise<{ provider: string }>
 }
 export const POST = handle;
 /** Paymob also redirects the customer's browser back here with a GET: nothing to process, send them to their bookings. */
-export const GET = async () => NextResponse.redirect(new URL("/account", env().APP_URL));
+export const GET = async () => NextResponse.redirect(new URL("/api/payments/return", env().APP_URL));

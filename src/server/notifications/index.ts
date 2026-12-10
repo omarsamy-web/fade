@@ -2,6 +2,7 @@ import { db } from "../db";
 import { getSmsProvider } from "../providers/sms";
 import { getWhatsAppProvider } from "../providers/whatsapp";
 import { formatDateTime } from "@/lib/format";
+import { pushToUser } from "../services/devices";
 
 export type BookingEvent = "created" | "pending" | "confirmed" | "cancelled" | "rejected" | "rescheduled" | "completed";
 type Lang = "ar" | "en";
@@ -22,6 +23,12 @@ const OWNER_COPY: Partial<Record<BookingEvent, (p: { name: string; when: string 
   cancelled: ({ name, when }) => `تم إلغاء حجز ${name} يوم ${when} / Booking cancelled: ${name} on ${when}`,
   rescheduled: ({ name, when }) => `تم تغيير موعد ${name} إلى ${when} / Booking moved: ${name} to ${when}`,
 };
+
+/** In-app notice plus a push to the user's signed-in devices. `route` is the app screen to open on tap. */
+async function inApp(userId: string, body: string, opts: { title: string; route: string; appointmentId: string }) {
+  await db.notification.create({ data: { userId, channel: "IN_APP", title: "fade", body, sentAt: new Date() } });
+  await pushToUser(userId, { title: opts.title, body, data: { route: opts.route, appointmentId: opts.appointmentId } });
+}
 
 export interface Delivery { channel: "IN_APP" | "WHATSAPP" | "SMS"; ok: boolean; error?: string }
 
@@ -55,7 +62,7 @@ export async function bookingEvent(event: BookingEvent, appointmentId: string): 
     const text = COPY[event][lang]({ shop, when });
     const tasks: Promise<unknown>[] = [];
 
-    if (a.customerId) tasks.push(db.notification.create({ data: { userId: a.customerId, channel: "IN_APP", title: "fade", body: text, sentAt: new Date() } }));
+    if (a.customerId) tasks.push(inApp(a.customerId, text, { title: lang === "ar" ? "فيد" : "fade", route: "/bookings", appointmentId: a.id }));
     if (event !== "completed" || a.customerId) {
       tasks.push((async () => {
         const res = await sendToPhone(a.customerPhone, `booking_${event}`, lang, text, [shop, when]);
@@ -64,7 +71,7 @@ export async function bookingEvent(event: BookingEvent, appointmentId: string): 
     }
     const ownerText = OWNER_COPY[event]?.({ name: a.customerName, when });
     if (ownerText && a.source === "ONLINE") {
-      tasks.push(db.notification.create({ data: { userId: a.business.ownerId, channel: "IN_APP", title: "fade", body: ownerText, sentAt: new Date() } }));
+      tasks.push(inApp(a.business.ownerId, ownerText, { title: "fade", route: "/dashboard", appointmentId: a.id }));
       tasks.push(sendToPhone(a.business.whatsapp ?? a.business.phone, `owner_${event}`, "ar", ownerText, [a.customerName, when]));
     }
     const results = await Promise.allSettled(tasks);
@@ -72,4 +79,38 @@ export async function bookingEvent(event: BookingEvent, appointmentId: string): 
   } catch (e) {
     console.error("bookingEvent failed", e);
   }
+}
+
+const REMINDER_COPY = {
+  ar: ({ shop, when }: { shop: string; when: string }) => `تذكير: موعدك في ${shop} ${when}.`,
+  en: ({ shop, when }: { shop: string; when: string }) => `Reminder: your appointment at ${shop} is ${when}.`,
+};
+/** How far ahead of the start time the reminder goes out. */
+export const REMINDER_LEAD_MS = 3 * 3600_000;
+
+/**
+ * Push + in-app reminder for confirmed bookings starting within the next few hours. Run every ~10 minutes from a cron
+ * (POST /api/notifications/reminders). Each appointment is reminded once (`reminderSentAt`, claimed atomically so
+ * overlapping runs cannot double-send). Deliberately push/in-app only: no WhatsApp template or SMS cost per reminder.
+ */
+export async function sendReminders(nowMs = Date.now()): Promise<number> {
+  const due = await db.appointment.findMany({
+    where: { status: "CONFIRMED", customerId: { not: null }, reminderSentAt: null, startAt: { gt: new Date(nowMs), lte: new Date(nowMs + REMINDER_LEAD_MS) } },
+    include: { business: { select: { nameAr: true, nameEn: true } }, customer: { select: { id: true, locale: true } } },
+    take: 200,
+  });
+  let sent = 0;
+  for (const a of due) {
+    const claimed = await db.appointment.updateMany({ where: { id: a.id, reminderSentAt: null, status: "CONFIRMED" }, data: { reminderSentAt: new Date(nowMs) } });
+    if (claimed.count !== 1 || !a.customer) continue;
+    const lang: Lang = a.customer.locale === "en" ? "en" : "ar";
+    const text = REMINDER_COPY[lang]({ shop: lang === "ar" ? a.business.nameAr : a.business.nameEn, when: formatDateTime(a.startAt, lang) });
+    try {
+      await inApp(a.customer.id, text, { title: lang === "ar" ? "فيد" : "fade", route: "/bookings", appointmentId: a.id });
+      sent++;
+    } catch (e) {
+      console.error("reminder failed", e);
+    }
+  }
+  return sent;
 }

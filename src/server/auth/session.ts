@@ -30,6 +30,13 @@ export async function getSessionUser(token: string | undefined | null): Promise<
   return s.user;
 }
 
+/** Id of the live session behind a raw token, or null (expired/unknown). */
+export async function activeSessionId(token: string | undefined | null): Promise<string | null> {
+  if (!token) return null;
+  const s = await db.session.findUnique({ where: { tokenHash: sha256(token) }, select: { id: true, expiresAt: true } });
+  return s && s.expiresAt > new Date() ? s.id : null;
+}
+
 export async function destroySession(token: string | undefined | null) {
   if (token) await db.session.deleteMany({ where: { tokenHash: sha256(token) } });
 }

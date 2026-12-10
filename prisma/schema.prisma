@@ -95,6 +95,8 @@ model User {
   status          UserStatus @default(ACTIVE)
   locale          String     @default("ar")
   phoneVerifiedAt DateTime?
+  /// Set when the user deleted their account: credentials and personal data are wiped, financial records are kept.
+  deletedAt       DateTime?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
@@ -110,6 +112,7 @@ model User {
   notifications   Notification[]
   auditLogs       AuditLog[]
   complaints      Complaint[]
+  devices         DeviceToken[]
 
   @@index([role, status])
 }
@@ -132,8 +135,27 @@ model Session {
   ip        String?
   createdAt DateTime @default(now())
 
+  devices DeviceToken[]
+
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Push-notification address of one app install (FCM registration token). Bound to the session that registered it,
+/// so signing out, suspension or a password reset (which delete sessions) also stop pushes to that device.
+model DeviceToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  platform  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([sessionId])
 }
 
 model OtpCode {
@@ -425,6 +447,8 @@ model Appointment {
   cancelledAt     DateTime?
   cancelReason    String?
   paymentDeadline DateTime?
+  /// Set once the pre-appointment reminder push has been sent (prevents duplicates).
+  reminderSentAt  DateTime?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 

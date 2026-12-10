@@ -20,6 +20,9 @@ export const profileSchema = z.object({
   savedPhone: z.string().max(20).nullable().optional(),
   locale: z.enum(["ar", "en"]).optional(),
 });
+export const deviceSchema = z.object({ token: z.string().min(20).max(4096), platform: z.enum(["android", "ios"]) });
+export const deviceRemoveSchema = z.object({ token: z.string().min(20).max(4096) });
+export const deleteAccountSchema = z.object({ password: z.string().max(128).optional(), confirm: z.boolean().optional() });
 export const favoriteSchema = z.object({ businessId: z.string().min(1).max(40) });
 
 export const bookingSchema = z.object({

@@ -26,7 +26,7 @@ export async function startOnlinePayment(appointmentId: string): Promise<{ redir
       amount: Number(pay.amount),
       description: `fade booking ${a.id}`,
       customer: { name: a.customerName, phone: a.customerPhone },
-      returnUrl: `${env().APP_URL}/account`,
+      returnUrl: `${env().APP_URL}/api/payments/return`,
     });
     await db.payment.update({ where: { id: pay.id }, data: { provider: provider.name, providerRef: r.providerRef } });
     return { redirectUrl: r.redirectUrl };
