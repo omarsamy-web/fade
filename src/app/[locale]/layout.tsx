@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
+import { Cairo } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
 import "../globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"], variable: "--font-cairo", display: "swap" });
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800", "900"], variable: "--font-cairo", display: "swap" });
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }));
 
@@ -28,8 +27,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${jakarta.variable} ${cairo.variable}`}>
-      <body className="min-h-dvh pb-16 md:pb-0">{children}<BottomNav locale={locale} labels={{ home: t.nav.home, bookings: t.nav.bookings, favorites: t.nav.favorites, profile: t.nav.profile }} /></body>
+    <html lang={locale} dir={dirOf(locale)} className={cairo.variable}>
+      <body className="min-h-dvh pb-16 md:pb-0">{children}<BottomNav locale={locale} labels={{ home: t.nav.home, explore: t.nav.explore, bookings: t.nav.bookings, profile: t.nav.profile }} /></body>
     </html>
   );
 }

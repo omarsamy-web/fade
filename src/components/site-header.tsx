@@ -24,7 +24,7 @@ export function SiteHeader({ locale, t, user, switchPath = "" }: { locale: Local
     </>
   );
   return (
-    <header className="sticky top-0 z-30 bg-background/90 text-foreground backdrop-blur border-b border-border">
+    <header className="sticky top-0 z-30 bg-charcoal text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href={user?.role === "ADMIN" ? `/${locale}/admin` : user?.role === "OWNER" ? `/${locale}/dashboard` : `/${locale}`} aria-label={t.brand}><Logo name={t.brand} /></Link>
         <nav className="flex items-center gap-1 text-sm md:gap-2" aria-label={t.brand}>

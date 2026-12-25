@@ -25,7 +25,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main>
-        <section className="bg-gradient-to-b from-charcoal to-background px-4 pb-14 pt-12 text-white md:pb-20 md:pt-20">
+        <section className="bg-charcoal px-4 pb-14 pt-12 text-white md:pb-20 md:pt-20">
           <div className="mx-auto max-w-6xl">
             <p dir="ltr" className="mb-4 text-xs tracking-[0.3em] text-accent uppercase">{t.tagline}</p>
             <h1 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-4xl md:text-6xl">{t.hero.title}</h1>
